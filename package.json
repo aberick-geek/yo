@@ -11,7 +11,11 @@
   "dependencies": {
     "expo": "^46.0.9",
     "expo-status-bar": "~1.4.0",
+<<<<<<< HEAD
     "firebase": "8.10.1",
+=======
+    "firebase": "^9.9.3",
+>>>>>>> 4c8f203f694d0a09901b25d9b71d6f250cc83872
     "react": "18.0.0",
     "react-native": "0.69.5"
   },
