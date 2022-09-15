@@ -103,7 +103,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: 'white',
     marginRight: 10,
-    fontFamily: 'Inter',
     lineHeight: 19,
   },
   camera: {
