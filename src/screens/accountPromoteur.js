@@ -7,6 +7,8 @@ import {
     ListeEvent,
     MainEvent
 } from './comptePromoteur'
+import { title } from 'process'
+import Header from '../components/Header'
 
 const Stack = createStackNavigator()
 
@@ -17,10 +19,10 @@ export default function MainPromoteur(){
             <Stack.Navigator
             initialRouteName="ListeEvent"
             screenOptions={{
-                headerShown: false,
+                headerShown: true,
             }}
             >
-            <Stack.Screen name="ListeEvent" component={ListeEvent} />
+            <Stack.Screen name="ListeEvent" component={ListeEvent}/>
             <Stack.Screen name="MainEvent" component={MainEvent} />
             </Stack.Navigator>
         </NavigationContainer>
