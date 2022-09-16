@@ -5,19 +5,47 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { theme } from '../../core/theme'
 import Ionicons from 'react-native-vector-icons/Ionicons'
 import ProfilePicture from 'react-native-profile-picture'
+import { useNavigation } from '@react-navigation/native'
 import {
     EditEvent,
     Scanner,
     Statistiques,
     MainUsers
 } from './OfficePromoteur'
-import BackButton from '../../components/BackButton';
 
 const tab = createBottomTabNavigator();
 
 const entreprise = 'Nobisoft'
 
-export default function MainPromoteur(){
+export default function MainPromoteurEvent({route}){
+  const IDEvent = route.params.ItemsId
+  const navigateur = useNavigation()
+  navigateur.setOptions({
+    headerStyle: {
+      backgroundColor: '#00A6DB',
+      height: Platform.OS === 'ios' ? 115: 85,
+    },
+    headerTitle: '',
+    headerRight: () => {
+      return (
+      <View style={styles.container}>
+        <Text style={styles.text}>{entreprise}</Text>
+        <View>
+          <ProfilePicture
+          isPicture={false}
+          backgroundColor = "#D9D9D9"
+          user={entreprise}
+          shape='circle'
+          />
+          <TouchableOpacity 
+          onPress={() => {console.log(IDEvent)}}
+          >
+            <Ionicons style={styles.camera} name='camera' size={20}/>
+          </TouchableOpacity>
+        </View>
+      </View>
+    )}
+  })
     return(
     <Provider theme={theme}>
         <tab.Navigator
@@ -42,44 +70,7 @@ export default function MainPromoteur(){
                     }
                     return <Ionicons name={iconName} size={size} color={color} />;
                 },
-                headerStyle: {
-                  backgroundColor: '#00A6DB',
-                  height: Platform.OS === 'ios' ? 115: 85,
-                },
-                headerTitle: '',
-                headerRight: () => {
-                  return (
-                  <View style={styles.container}>
-                    <Text style={styles.text}>{entreprise}</Text>
-                    <View>
-                      <ProfilePicture
-                      isPicture={false}
-                      backgroundColor = "#D9D9D9"
-                      user={entreprise}
-                      shape='circle'
-                      />
-                      <TouchableOpacity 
-                      onPress={() => {console.log('bonjour')}}
-                      >
-                        <Ionicons style={styles.camera} name='camera' size={20}/>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                )},
-                headerLeft: ({navigation}) => {
-                  return (
-                    <TouchableOpacity 
-                      onPress={() => {console.log('EditEvent')}}
-                      >
-                      <View style={styles.backMenu}>
-                        <View>
-                          <Ionicons name='arrow-back' color={'#fff'} size={20}/>
-                        </View>
-                        <Text style={styles.text}>Menu</Text>
-                      </View>
-                    </TouchableOpacity>
-                  )
-                }
+                headerShown: false
             })
             }
             >

@@ -7,9 +7,6 @@ import {
     ListeEvent,
     MainEvent
 } from './comptePromoteur'
-import { title } from 'process'
-import Header from '../components/Header'
-
 const Stack = createStackNavigator()
 
 export default function MainPromoteur(){

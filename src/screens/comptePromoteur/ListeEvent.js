@@ -1,19 +1,18 @@
-import { useNavigation } from "@react-navigation/native";
-import React, { useEffect, useState } from "react";
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import { 
+import { useNavigation } from '@react-navigation/native'
+import React, { useEffect, useState } from 'react'
+import {
   View,
   Text,
   ScrollView,
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  Platform
+  Platform,
 } from 'react-native'
 import ListEmpty from '../../components/ListEmpty'
 import ListObject from '../../components/ListObject'
 
-export default function ListeEvent() {
+export default function ListeEvent({navigation}) {
   const [data, setData] = useState([])
   const set = () => {
     setData([
@@ -71,17 +70,18 @@ export default function ListeEvent() {
       data.filter((i) => i.title.toLowerCase().includes(text.toLowerCase()))
     )
   }
-  const navigation = useNavigation()
-  navigation.setOptions({
+  // useEffect(()=>{setDataFilter(data)})
+  const navigateur = useNavigation()
+  navigateur.setOptions({
     headerTitle: 'évènements',
     headerRight: () => (
       <View style={styles.searchBox}>
-        <TextInput
+        <TextInput 
           style={styles.search}
           onChangeText={(text) => {
             search(text)
           }}
-          placeholder="recherché"
+          placeholder="recherché..."
         />
       </View>
     ),
@@ -101,18 +101,18 @@ export default function ListeEvent() {
         <View style={styles.render}>
           <View style={styles.renderList}>
             <ScrollView>
-              <ListObject Data={dataFilter} />
+              <ListObject Data={dataFilter} navigator={navigation}/>
             </ScrollView>
           </View>
-            <View style={styles.bottombutton}>
+          <View style={styles.bottombutton}>
             <TouchableOpacity
               onPress={() => {
                 console.log('ok')
               }}
             >
-                  <Text style={styles.Add_event}>+ Ajouter un évènement</Text>
-                </TouchableOpacity>
-            </View>
+              <Text style={styles.Add_event}>+ Ajouter un évènement</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       )}
     </View>
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
- 
+
   Add_event: {
     height: 25,
     marginBottom: 10,

@@ -14,12 +14,17 @@ import {
     StatusBar
    } from "react-native";
 
-export default function ListEmpty ({Data}){    
+export default function ListEmpty ({ Data , navigator }){ 
     return(
         <SafeAreaView style={styles.containers}>
         {
           Data.map(item => (
-            <TouchableOpacity key={item.id} onPress={()=>{console.log(item.id)}}>
+            <TouchableOpacity key={item.id} onPress={()=>{
+              navigator.navigate('MainEvent', {
+              ItemsId: item.id
+              })
+            }
+          }>
               <View style={styles.itemRender}>
                 <View>
                   <Text style={styles.title}>{item.title}</Text>
