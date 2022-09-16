@@ -1,5 +1,5 @@
 module.exports = {
-  extends: ['airbnb', 'plugin:prettier/recommended', 'prettier/react'],
+  extends: ['airbnb', 'prettier/react'],
   env: {
     browser: true,
     commonjs: true,
@@ -51,5 +51,11 @@ module.exports = {
         ignoreRegExpLiterals: true,
       },
     ],
+    'prettier/prettier': [
+      'error',
+       { 
+        'endOfLine': 'auto' 
+      },
+    ],
   },
-}
+};
