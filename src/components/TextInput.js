@@ -3,7 +3,7 @@ import { View, StyleSheet, Text } from 'react-native'
 import { TextInput as Input } from 'react-native-paper'
 import { theme } from '../core/theme'
 
-export default function TextInput({ errorText, description, ...props }) {
+export default function TextInput({ iconName, errorText, description, ...props }) {
   return (
     <View style={styles.container}>
       <Input
@@ -24,20 +24,21 @@ export default function TextInput({ errorText, description, ...props }) {
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    marginVertical: 12,
+    marginVertical: 2,
   },
   input: {
     backgroundColor: theme.colors.surface,
-    borderRadius: 50,
+    
   },
   description: {
     fontSize: 13,
     color: theme.colors.secondary,
     paddingTop: 8,
+    
   },
   error: {
     fontSize: 13,
     color: theme.colors.error,
-    paddingTop: 8,
+    paddingTop: 3,
   },
 })

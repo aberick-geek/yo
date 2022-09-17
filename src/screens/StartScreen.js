@@ -5,25 +5,27 @@ import Header from '../components/Header'
 import Button from '../components/Button'
 import Paragraph from '../components/Paragraph'
 
+
+
 export default function StartScreen({ navigation }) {
   return (
     <Background>
       <Logo />
-      <Header>Login Template</Header>
+      <Header>Connexion / Inscription</Header>
       <Paragraph>
-        The easiest way to start with your amazing application.
+        Bienvenue ! comment souhaitez-vous rejoindre l'application ?
       </Paragraph>
       <Button
         mode="contained"
         onPress={() => navigation.navigate('LoginScreen')}
       >
-        Login
+        Je suis promoteur
       </Button>
       <Button
         mode="outlined"
-        onPress={() => navigation.navigate('RegisterScreen')}
+        onPress={() => navigation.navigate('LoginScreencommercial')}
       >
-        Sign Up
+        Je suis commercial
       </Button>
     </Background>
   )
