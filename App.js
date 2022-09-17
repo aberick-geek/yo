@@ -1,7 +1,7 @@
-import MainPromoteur from './src/screens/accountPromoteur'
+import Main from './src/main'
 
-export default function App(){
+export default function App() {
   return (
-    <MainPromoteur />
+    <Main />
   )
 }

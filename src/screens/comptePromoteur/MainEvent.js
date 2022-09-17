@@ -14,6 +14,7 @@ const entreprise = 'Nobisoft'
 
 export default function MainPromoteurEvent({ route }) {
   const IDEvent = route.params.ItemsId
+  const Name = route.params.Name
   const navigateur = useNavigation()
   navigateur.setOptions({
     headerStyle: {
