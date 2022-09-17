@@ -10,21 +10,34 @@ import BackButton from '../components/BackButton'
 import { theme } from '../core/theme'
 import { emailValidator } from '../helpers/emailValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
+import { repeatpasswordValidator } from '../helpers/repeatpasswordValidator'
 import { nameValidator } from '../helpers/nameValidator'
+import { socialnameValidator } from '../helpers/socialnameValidator'
+import { ScrollView } from 'react-native-gesture-handler'
+import { useRef } from 'react'
 
 export default function RegisterScreen({ navigation }) {
   const [name, setName] = useState({ value: '', error: '' })
   const [email, setEmail] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
+  const [repeatpassword, setrepeatPassword] = useState({ value: '', error: '' })
+  const [socialname, setsocialname] = useState({ value: '', error:''})
+  const [RCCM, setRCCM] = useState({ value: '', error:''})
 
   const onSignUpPressed = () => {
     const nameError = nameValidator(name.value)
     const emailError = emailValidator(email.value)
     const passwordError = passwordValidator(password.value)
-    if (emailError || passwordError || nameError) {
+    const repeatpasswordError = repeatpasswordValidator(repeatpassword.value)
+    const socialnameError = socialnameValidator(socialname.value)
+    const RCCMError = socialnameValidator(RCCM.value)
+    if (emailError || passwordError || nameError || socialnameError) {
       setName({ ...name, error: nameError })
       setEmail({ ...email, error: emailError })
       setPassword({ ...password, error: passwordError })
+      setsocialname({ ...socialname, error: socialnameError })
+      setRCCM({ ...RCCM, error: RCCMError })
+      setrepeatPassword({ ...repeatpassword, error: repeatpasswordError })
       return
     }
     navigation.reset({
@@ -32,19 +45,39 @@ export default function RegisterScreen({ navigation }) {
       routes: [{ name: 'Dashboard' }],
     })
   }
-
   return (
     <Background>
-      <BackButton goBack={navigation.goBack} />
-      <Logo />
-      <Header>Create Account</Header>
+      <BackButton goBack={navigation.goBack}/>
+      
+      <Header>Créer un compte promoteur</Header>
       <TextInput
-        label="Name"
+        label="Nom du promoteur"
         returnKeyType="next"
         value={name.value}
         onChangeText={(text) => setName({ value: text, error: '' })}
         error={!!name.error}
         errorText={name.error}
+        inlineImageLeft='user'
+        
+      />
+      <TextInput
+        label="Nom de l'entreprise"
+        returnKeyType="next"
+        value={socialname.value}
+        onChangeText={(text) => setsocialname({ value: text, error: '' })}
+        error={!!socialname.error}
+        errorText={socialname.error}
+      />
+      <TextInput
+        
+        label="RCCM"
+        returnKeyType="next"
+        value={RCCM.value}
+        onChangeText={(text) => setRCCM({ value: text, error: '' })}
+        error={!!RCCM.error}
+        errorText={RCCM.error}
+        textAlign={"center"}
+        autoCapitalize="characters"
       />
       <TextInput
         label="Email"
@@ -59,7 +92,7 @@ export default function RegisterScreen({ navigation }) {
         keyboardType="email-address"
       />
       <TextInput
-        label="Password"
+        label="Mot de passe"
         returnKeyType="done"
         value={password.value}
         onChangeText={(text) => setPassword({ value: text, error: '' })}
@@ -67,20 +100,30 @@ export default function RegisterScreen({ navigation }) {
         errorText={password.error}
         secureTextEntry
       />
+      <TextInput
+        label="Confirmer le mot de passe"
+        returnKeyType="done"
+        value={repeatpassword.value}
+        onChangeText={(text) => setrepeatPassword({ value: text, error: '' })}
+        error={!!repeatpassword.error}
+        errorText={repeatpassword.error}
+        secureTextEntry
+      />
       <Button
         mode="contained"
         onPress={onSignUpPressed}
         style={{ marginTop: 24 }}
       >
-        Sign Up
+        INSCRIPTION
       </Button>
       <View style={styles.row}>
-        <Text>Already have an account? </Text>
+        <Text>Vous avez déjà un compte ?</Text>
         <TouchableOpacity onPress={() => navigation.replace('LoginScreen')}>
-          <Text style={styles.link}>Login</Text>
+          <Text style={styles.link}>Connexion</Text>
         </TouchableOpacity>
       </View>
     </Background>
+    
   )
 }
 
