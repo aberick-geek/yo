@@ -11,7 +11,7 @@ export default function MainPromoteur() {
       <Stack.Navigator
         initialRouteName="ListeEvent"
         screenOptions={{
-          headerShown: true,
+          headerShown: true
         }}
       >
         <Stack.Screen name="ListeEvent" component={ListeEvent} />

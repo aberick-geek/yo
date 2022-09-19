@@ -9,6 +9,8 @@ import {
   RegisterScreen,
   ResetPasswordScreen,
   Dashboard,
+  RegisterScreencommercial,
+  LoginScreencommercial
 } from './screens'
 
 const Stack = createStackNavigator()

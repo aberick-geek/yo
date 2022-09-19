@@ -8,11 +8,13 @@ import {
   TextInput,
   TouchableOpacity,
   Platform,
+  KeyboardAvoidingView
 } from 'react-native'
 import ListEmpty from '../../components/ListEmpty'
 import ListObject from '../../components/ListObject'
 import Bottombutton from '../../components/Bottombutton'
 import Background from '../../components/Background'
+import Header from '../../components/Header'
 
 export default function ListeEvent({ navigation }) {
   const [data, setData] = useState([])
@@ -75,7 +77,15 @@ export default function ListeEvent({ navigation }) {
   useEffect(() => { setDataFilter(data) }, [data])
   const navigateur = useNavigation()
   navigateur.setOptions({
-    headerTitle: 'évènements',
+    headerLeft: () => (
+      <View style={styles.leftTitle}>
+        <Header>évènements</Header>
+      </View>
+    ),
+    headerStyle: {
+      height: Platform.OS === 'ios' ? 110 : 85,
+    },
+    headerTitle: '',
     headerRight: () => (
       <View style={styles.searchBox}>
         <TextInput
@@ -90,24 +100,26 @@ export default function ListeEvent({ navigation }) {
   })
 
   return (
-    <View style={styles.ScrollView}>
-      <View style={styles.render}>
-        <View style={styles.renderList}>
-          <ScrollView>
-            {dataFilter.length == 0 ? (
-              <ListEmpty subject="évènement" addSubject
-                setAddSubject={() => {
-                  set()
-                }}
-              />
-            ) : (<ListObject Data={dataFilter} navigator={navigation} />)}
-          </ScrollView>
+    <KeyboardAvoidingView>
+      <View style={styles.ScrollView}>
+        <View style={styles.render}>
+          <View style={styles.renderList}>
+            <ScrollView>
+              {dataFilter.length == 0 ? (
+                <ListEmpty subject="évènement" addSubject
+                  setAddSubject={() => {
+                    set()
+                  }}
+                />
+              ) : (<ListObject Data={dataFilter} navigator={navigation} />)}
+            </ScrollView>
+          </View>
+        </View>
+        <View style={styles.bottomView}>
+          <Bottombutton style={styles.bottombutton} subject={'évènement'} onPress={() => set()} />
         </View>
       </View>
-      <View style={styles.bottombutton}>
-        <Bottombutton subject={'évènement'} onPress={() => set()} />
-      </View>
-    </View>
+    </KeyboardAvoidingView>
   )
 }
 
@@ -117,27 +129,37 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   render: {
-    height: '90%',
+    height: Platform.OS === 'ios' ? '85%' : '90%',
   },
   renderList: {
     height: '100%',
   },
   bottombutton: {
-    position: 'relative',
+    height: Platform.OS === 'ios' ? '5%' : '5%',
+    position: 'absolute',
+    bottom: Platform.OS === 'ios' ? 100 : 0,
     backgroundColor: 'white',
     paddingBottom: 1,
     width: '100%',
     justifyContent: 'center',
     alignItems: 'center',
   },
+  bottomView: {
+    justifyContent: 'center',
+    padding: Platform.OS === 'android' ? 20 : 0
+  },
   searchBox: {
-    width: 170,
+    width: Platform.OS === 'ios' ? 210 : 170,
     paddingLeft: 10,
     backgroundColor: '#DADADA',
     marginRight: 10,
-    borderRadius: 15,
+    borderRadius: 15
   },
   search: {
-    width: 150,
+    width: 170,
+    height: Platform.OS === 'ios' ? 30 : 35,
   },
+  leftTitle: {
+    marginHorizontal: Platform.OS === 'ios' ? 20 : 20,
+  }
 })

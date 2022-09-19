@@ -1,17 +1,15 @@
 import React, { useState } from 'react'
-import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Platform } from "react-native";
 import Background from '../../../components/Background'
 import Header from '../../../components/Header'
 import TextInput from "../../../components/TextInput";
 import DateInput from "../../../components/DateInput";
-import { Keyboard } from 'react-native';
 
 export default function EditEvent() {
     const [name, setName] = useState({ value: '', error: '' })
     const [dateDebut, setDateDebut] = useState(new Date());
     const [dateFin, setDateFin] = useState(new Date());
     const [description, setDescription] = useState('');
-    const [show, setShow] = useState(false);
 
     return (
         <Background>
@@ -36,27 +34,11 @@ export default function EditEvent() {
                         style={styles.inputText}
                     />
                     <View style={styles.dateContainer}>
-                        <View style={styles.dateDebut}>
-                            <TextInput
-                                label="Date Debut"
-                                style={styles.inputDate}
-                                value={dateDebut.toLocaleString()}
-                                onFocus={() => { setShow(true) }}
-                                onBlur={() => { setShow(false) }}
-                            />
-                            {show && (<DateInput date={dateDebut} setDate={setDateDebut} />)}
+                        <View style={styles.date}>
+                            <DateInput date={dateDebut} setDate={setDateDebut} />
                         </View>
-                        <View style={styles.dateFin}>
-                            <TextInput
-                                label="Date Fin"
-                                style={styles.inputDate}
-                                value={dateFin.toLocaleString()}
-                                onFocus={() => {
-                                    setShow(true)
-                                    Keyboard.dismiss()
-                                }}
-                            />
-                            {show && (<DateInput date={dateFin} dateDebut={dateDebut} setDate={setDateFin} />)}
+                        <View style={styles.date}>
+                            <DateInput date={dateFin} dateDebut={dateDebut} setDate={setDateFin} />
                         </View>
                     </View>
                     <TextInput
@@ -73,15 +55,19 @@ export default function EditEvent() {
     )
 }
 const styles = StyleSheet.create({
+    Scrollcontainer: {
+        width: '100%'
+    },
     container: {
         flex: 1,
         flexDirection: 'column',
         justifyContent: 'flex-start'
     },
     inputText: {
-        width: 290
+        width: Platform.OS === 'ios' ? '100%' : 85,
     },
     dateContainer: {
+        backgroundColor: 'gray',
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
@@ -89,5 +75,13 @@ const styles = StyleSheet.create({
     inputDate: {
         width: 120,
         marginHorizontal: 10
+    },
+    date: {
+        width: '50%',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    labelDate: {
+        backgroundColor: 'gray'
     }
 })
