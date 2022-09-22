@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Provider } from 'react-native-paper'
 import { NavigationContainer } from '@react-navigation/native'
 import { createStackNavigator } from '@react-navigation/stack'
@@ -12,10 +12,25 @@ import {
   RegisterScreencommercial,
   LoginScreencommercial
 } from './screens'
+import { onAuthStateChanged } from "firebase/auth"
+import { auth } from "./config/firebase"
+
 
 const Stack = createStackNavigator()
 
 export default function App() {
+
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+
+
+  onAuthStateChanged(auth, (user) => {
+    if (user != null) {
+      setIsLoggedIn(true)
+    }else {
+      setIsLoggedIn(false);
+    }
+  });
+
   return (
     <Provider theme={theme}>
       <NavigationContainer>
