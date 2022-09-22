@@ -10,6 +10,8 @@ import BackButton from '../components/BackButton'
 import { theme } from '../core/theme'
 import { socialnameValidator } from '../helpers/socialnameValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
+import { doc, setDoc } from "firebase/firestore"; 
+import { db } from '../config/firebase'
 
 export default function LoginScreen({ navigation }) {
   const [Socialname, setSocialname] = useState({ value: '', error: '' })
