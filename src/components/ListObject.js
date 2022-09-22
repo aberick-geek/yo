@@ -16,7 +16,8 @@ export default function ListObject({ Data, navigator }) {
         Data.map(item => (
           <TouchableOpacity key={item.id} onPress={() => {
             navigator.navigate('MainEvent', {
-              ItemsId: item.id
+              ItemsId: item.id,
+              Name: item.name
             })
           }
           }>

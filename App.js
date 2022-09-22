@@ -1,7 +1,7 @@
-import Main from "./src/main";
+import Main from './src/main'
 
-export default function App(){
-  return(
-    <Main/>
+export default function App() {
+  return (
+    <Main />
   )
 }

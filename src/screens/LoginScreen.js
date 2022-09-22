@@ -34,46 +34,48 @@ export default function LoginScreen({ navigation }) {
 
   return (
     <Background>
-      <BackButton goBack={navigation.goBack} />
-      <Logo/>
-      <Header>Compte promoteur</Header>
-      <TextInput
-        label="Nom de l'entreprise"
-        returnKeyType="next"
-        value={Socialname.value}
-        onChangeText={(text) => setSocialname({ value: text, error: '' })}
-        error={!!Socialname.error}
-        errorText={Socialname.error}
-        autoCapitalize="none"
-        autoCompleteType="email"
-        textContentType="emailAddress"
-        keyboardType="email-address"
-      />
-      
-      <TextInput
-        label="Mot de passe"
-        returnKeyType="done"
-        value={password.value}
-        onChangeText={(text) => setPassword({ value: text, error: '' })}
-        error={!!password.error}
-        errorText={password.error}
-        secureTextEntry
-      />
-      <View style={styles.forgotPassword}>
-        <TouchableOpacity
-          onPress={() => navigation.navigate('ResetPasswordScreen')}
-        >
-          <Text style={styles.forgot}>Mot de passe oublié ?</Text>
-        </TouchableOpacity>
-      </View>
-      <Button mode="contained" onPress={onLoginPressed}>
-        Connexion
-      </Button>
-      <View style={styles.row}>
-        <Text>Vous n'avez pas encore de compte ?</Text>
-        <TouchableOpacity onPress={() => navigation.replace('RegisterScreen')}>
-          <Text style={styles.link}>Inscription</Text>
-        </TouchableOpacity>
+      <View style={styles.ScrollView}>
+        <BackButton goBack={navigation.goBack} />
+        <Logo />
+        <Header>Compte promoteur</Header>
+        <TextInput
+          label="Nom de l'entreprise"
+          returnKeyType="next"
+          value={Socialname.value}
+          onChangeText={(text) => setSocialname({ value: text, error: '' })}
+          error={!!Socialname.error}
+          errorText={Socialname.error}
+          autoCapitalize="none"
+          autoCompleteType="email"
+          textContentType="emailAddress"
+          keyboardType="email-address"
+        />
+
+        <TextInput
+          label="Mot de passe"
+          returnKeyType="done"
+          value={password.value}
+          onChangeText={(text) => setPassword({ value: text, error: '' })}
+          error={!!password.error}
+          errorText={password.error}
+          secureTextEntry
+        />
+        <View style={styles.forgotPassword}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('ResetPasswordScreen')}
+          >
+            <Text style={styles.forgot}>Mot de passe oublié ?</Text>
+          </TouchableOpacity>
+        </View>
+        <Button mode="contained" onPress={onLoginPressed}>
+          Connexion
+        </Button>
+        <View style={styles.row}>
+          <Text>Vous n'avez pas encore de compte ?</Text>
+          <TouchableOpacity onPress={() => navigation.replace('RegisterScreen')}>
+            <Text style={styles.link}>Inscription</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </Background>
   )
@@ -84,6 +86,12 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'flex-end',
     marginBottom: 24,
+  },
+  ScrollView: {
+    height: '100%',
+    width: '100%',
+    justifyContent: 'center',
+    alignItems: 'center'
   },
   row: {
     flexDirection: 'row',

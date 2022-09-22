@@ -1,7 +1,7 @@
-import MainPromoteur from "./accountPromoteur";
+import MainPromoteur from './accountPromoteur'
 
-export default function Dashboard(){
-  return(
-    <MainPromoteur/>
+export default function Dashboard() {
+  return (
+    <MainPromoteur />
   )
 }

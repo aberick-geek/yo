@@ -14,6 +14,7 @@ const entreprise = 'Nobisoft'
 
 export default function MainPromoteurEvent({ route }) {
   const IDEvent = route.params.ItemsId
+  const Name = route.params.Name
   const navigateur = useNavigation()
   navigateur.setOptions({
     headerStyle: {
@@ -51,7 +52,7 @@ export default function MainPromoteurEvent({ route }) {
         screenOptions={({ route }) => ({
           tabBarIcon: ({ focused, color, size }) => {
             let iconName
-            let Resize = focused ? 25 : 20
+            let Resize = focused ? (Platform.OS === 'ios' ? 30 : 25) : 20
 
             switch (route.name) {
               case 'EditEvent':
@@ -73,6 +74,7 @@ export default function MainPromoteurEvent({ route }) {
             return <Ionicons name={iconName} size={Resize} color={color} />
           },
           headerShown: false,
+          tabBarActiveTintColor: '#00A6DB',
         })}
       >
         <tab.Screen name="EditEvent" component={EditEvent} />
@@ -92,10 +94,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   text: {
-    fontSize: 15,
+    fontSize: Platform.OS === 'ios' ? 25 : 15,
+    fontWeight: '500',
     color: 'white',
     marginRight: 10,
-    lineHeight: 19,
+    lineHeight: 25,
   },
   camera: {
     position: 'absolute',

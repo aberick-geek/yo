@@ -9,7 +9,7 @@ export default function Background({ children }) {
       resizeMode="repeat"
       style={styles.background}
     >
-      <KeyboardAvoidingView style={styles.container} behavior="padding">
+      <KeyboardAvoidingView style={styles.container}>
         {children}
       </KeyboardAvoidingView>
     </ImageBackground>

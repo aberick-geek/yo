@@ -8,15 +8,15 @@ const Stack = createStackNavigator()
 export default function MainPromoteur() {
   return (
     <Provider theme={theme}>
-        <Stack.Navigator
-          initialRouteName="ListeEvent"
-          screenOptions={{
-            headerShown: true,
-          }}
-        >
-          <Stack.Screen name="ListeEvent" component={ListeEvent} />
-          <Stack.Screen name="MainEvent" component={MainEvent} />
-        </Stack.Navigator>
+      <Stack.Navigator
+        initialRouteName="ListeEvent"
+        screenOptions={{
+          headerShown: true
+        }}
+      >
+        <Stack.Screen name="ListeEvent" component={ListeEvent} />
+        <Stack.Screen name="MainEvent" component={MainEvent} />
+      </Stack.Navigator>
     </Provider>
   )
 }

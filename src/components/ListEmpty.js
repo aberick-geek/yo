@@ -34,7 +34,7 @@ export default function ListEmpty({ subject, addSubject }) {
 
 const styles = StyleSheet.create({
   center: {
-    marginTop: Platform.OS === 'android' ? 100 : 300,
+    marginTop: Platform.OS === 'android' ? 100 : 150,
   },
   container: {
     flex: 1,
