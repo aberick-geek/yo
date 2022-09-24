@@ -8,7 +8,7 @@ import {
 
 } from "react-native";
 
-export default function ListEmpty({ subject, addSubject }) {
+export default function ListEmpty({ subject , addSubject}) {
   return (
     <View style={styles.container}>
       <View style={styles.center}>

@@ -13,15 +13,18 @@ export default function ListObject({ Data, navigator }) {
   return (
     <SafeAreaView style={styles.containers}>
       {
-        Data.map(item => (
+        Data.map((item, index) => (
           <TouchableOpacity key={item.id} onPress={() => {
             navigator.navigate('MainEvent', {
               ItemsId: item.id,
-              Name: item.name
+              Name: item.name,
+              Ability: true
             })
           }
           }>
-            <View style={styles.itemContainer}>
+            <View style={[styles.itemContainer, {
+              borderBottomWidth: index==Data.length-1 ? 0 : 1,
+            }]}>
               <View style={styles.itemRender}>
                 <View>
                   <Text style={styles.title}>{item.title}</Text>
@@ -64,7 +67,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     borderBottomColor: "#00A6DB",
-    borderBottomWidth: 1,
     marginHorizontal: 25,
     paddingLeft: 10
   },

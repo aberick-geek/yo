@@ -17,57 +17,18 @@ import Background from '../../components/Background'
 import Header from '../../components/Header'
 
 export default function ListeEvent({ navigation }) {
-  const [data, setData] = useState([])
-  const set = () => {
-    setData([
-      {
-        id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-        title: 'Festival des couloirs',
-        subtitle: "Créé il y'a 2 minutes",
-      },
-      {
-        id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-        title: 'Festival Fomaric',
-        subtitle: "Créé il y'a 2 minutes",
-      },
-      {
-        id: '3ac68afc-c605-48d3-a4c8-fbd91aa97f63',
-        title: 'Festival Fomaric',
-        subtitle: "Créé il y'a 2 minutes",
-      },
-      {
-        id: '3ac68afc-c605-48d3-a4p8-fbd91aa97f63',
-        title: 'Festival Fomaric',
-        subtitle: "Créé il y'a 2 minutes",
-      },
-      {
-        id: '3ac68afc-c605-48d3-a4o8-fbd91aa97f63',
-        title: 'Festival Fomaric',
-        subtitle: "Créé il y'a 2 minutes",
-      },
-      {
-        id: '58694a0f-3da1-471f-bd96-145571e29d72',
-        title: 'Third Item',
-        subtitle: "Créé il y'a 2 minutes",
-      },
-      {
-        id: '58694a0f-3da1-471f-bd96-145571a29d72',
-        title: 'Talent Buzz',
-        subtitle: "Créé il y'a 2 minutes",
-      },
-      {
-        id: '58694b0f-3da1-471f-bd96-145571a29d72',
-        title: 'Festival Des Grillade',
-        subtitle: "Créé il y'a 2 minutes",
-      },
-      {
-        id: '58694b2f-3da1-471f-bd96-145571a29d72',
-        title: 'The Voice',
-        subtitle: "Créé il y'a 7 minutes",
-      },
-    ])
-    console.log(dataFilter)
-  }
+  const [data, setData] = useState([
+    {
+      id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
+      title: 'Festival des couloirs',
+      subtitle: "Créé il y'a 2 minutes",
+    },
+    {
+      id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
+      title: 'Festival Fomaric',
+      subtitle: "Créé il y'a 2 minutes",
+    }
+  ])
   const [dataFilter, setDataFilter] = useState(data)
   const search = (text) => {
     setDataFilter(
@@ -93,7 +54,7 @@ export default function ListeEvent({ navigation }) {
           onChangeText={(text) => {
             search(text)
           }}
-          placeholder="recherché..."
+          placeholder="rechercher..."
         />
       </View>
     ),
@@ -105,18 +66,13 @@ export default function ListeEvent({ navigation }) {
         <View style={styles.render}>
           <View style={styles.renderList}>
             <ScrollView>
-              {dataFilter.length == 0 ? (
-                <ListEmpty subject="évènement" addSubject
-                  setAddSubject={() => {
-                    set()
-                  }}
-                />
-              ) : (<ListObject Data={dataFilter} navigator={navigation} />)}
+              {dataFilter.length == 0 ? 
+                <ListEmpty subject="évènement" addSubject /> : <ListObject Data={dataFilter} navigator={navigation} />}
             </ScrollView>
           </View>
         </View>
         <View style={styles.bottomView}>
-          <Bottombutton style={styles.bottombutton} subject={'évènement'} onPress={() => set()} />
+          <Bottombutton style={styles.bottombutton} subject={'évènement'} onPress={() => navigation.navigate('MainEvent',{screen: 'EditEvent',params: {Ability: false}})} />
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -156,7 +112,6 @@ const styles = StyleSheet.create({
     borderRadius: 15
   },
   search: {
-    width: 170,
     height: Platform.OS === 'ios' ? 30 : 35,
   },
   leftTitle: {

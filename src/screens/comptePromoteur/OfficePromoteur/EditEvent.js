@@ -7,15 +7,13 @@ import Button from "../../../components/Button"
 import DateTimePickerModal from "react-native-modal-datetime-picker"
 import Ionicons from 'react-native-vector-icons/FontAwesome5'
 import { imagePicker } from '../../../helpers/ImagePicker'
-import CarouselSlide from '../../../components/CarouselSlide'
-import ListObject from '../../../components/ListObject'
 import Animated, {interpolate , useSharedValue, Extrapolate, useAnimatedStyle} from 'react-native-reanimated'
 
 const AnimatedFlatList = Animated.createAnimatedComponent(FlatList)
 const SRC_WIDTH = Dimensions.get('window').width
-const CARD_LENGTH = SRC_WIDTH*0.8
+const CARD_LENGTH = Platform.OS === 'ios' ? SRC_WIDTH*0.75 : SRC_WIDTH*0.8
 const SPACING = SRC_WIDTH*0.01
-const SIDECARD_LENGTH = (SRC_WIDTH*0.18)/2
+const SIDECARD_LENGTH = Platform.OS === 'ios' ? (SRC_WIDTH*0.07)/2 : (SRC_WIDTH*0.18)/2
 
 function Item({index, scrollx, lastIndex}){
 
@@ -46,7 +44,7 @@ function Item({index, scrollx, lastIndex}){
             marginRight: index== lastIndex? SIDECARD_LENGTH : SPACING,
         }]}>
             <Image 
-                source={require('../../../assets/Project.jpg')}
+                source={require('../../../assets/téléchargement.jpeg')}
                 style={styles.ItemImage}
             />
             <TouchableOpacity onPress={()=>console.log('photo suprimer')}>
@@ -66,56 +64,19 @@ export default function EditEvent() {
     const [isDatePickerVisibleDebut, setDatePickerVisibilityDebut] = useState(false)
     const [isDatePickerVisibleFin, setDatePickerVisibilityFin] = useState(false)
     const [scrollx, setScrollx]=useState(0)
-    
-
 
     const DATA = [
         {
-          id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-          title: 'Festival des couloirs',
-          subtitle: "Créé il y'a 2 minutes",
+        id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
+        title: 'Festival des couloirs',
+        subtitle: "Créé il y'a 2 minutes",
         },
         {
-          id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-          title: 'Festival Fomaric',
-          subtitle: "Créé il y'a 2 minutes",
+        id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
+        title: 'Festival Fomaric',
+        subtitle: "Créé il y'a 2 minutes",
         },
-        {
-          id: '3ac68afc-c605-48d3-a4c8-fbd91aa97f63',
-          title: 'Festival Fomaric',
-          subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-          id: '3ac68afc-c605-48d3-a4p8-fbd91aa97f63',
-          title: 'Festival Fomaric',
-          subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-          id: '3ac68afc-c605-48d3-a4o8-fbd91aa97f63',
-          title: 'Festival Fomaric',
-          subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-          id: '58694a0f-3da1-471f-bd96-145571e29d72',
-          title: 'Third Item',
-          subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-          id: '58694a0f-3da1-471f-bd96-145571a29d72',
-          title: 'Talent Buzz',
-          subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-          id: '58694b0f-3da1-471f-bd96-145571a29d72',
-          title: 'Festival Des Grillade',
-          subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-          id: '58694b2f-3da1-471f-bd96-145571a29d72',
-          title: 'The Voice',
-          subtitle: "Créé il y'a 7 minutes",
-        },
-      ]
+    ]
 
     const showDatePickerDebut = () => {
         setDatePickerVisibilityDebut(true);
@@ -142,7 +103,9 @@ export default function EditEvent() {
 
     return (
         <Background>
-            <ScrollView style={styles.Scrollcontainer}>
+            <ScrollView
+            showsVerticalScrollIndicator={false}
+            style={styles.Scrollcontainer}>
                 <View style={styles.container}>
                     <Header>Informations générales</Header>
                     <TextInput
@@ -167,7 +130,7 @@ export default function EditEvent() {
                             label="date debut"
                             value={dateDebutString}
                             showSoftInputOnFocus={false}
-                            onTouchStart={() => {
+                            onPressIn={() => {
                                 showDatePickerDebut()
                             }}
                         />
@@ -186,8 +149,7 @@ export default function EditEvent() {
                             label="date fin"
                             value={dateFinString}
                             showSoftInputOnFocus={false}
-                            pointerEvents="none"
-                            onTouchStart={() => {
+                            onPressIn={() => {
                                 showDatePickerFin()
                             }}
                         />
@@ -253,7 +215,7 @@ export default function EditEvent() {
 }
 const styles = StyleSheet.create({
     Scrollcontainer: {
-        width: '100%'
+        width: '100%',
     },
     container: {
         flex: 1,

@@ -16,6 +16,7 @@ const entreprise = 'Nobisoft'
 export default function MainPromoteurEvent({ route }) {
   const IDEvent = route.params.ItemsId
   const Name = route.params.Name
+  const Ability = route.params.Ability
   const [isPicture, setIsPicture] = useState(false)
   const [profil, setProfil] = useState('')
   const navigateur = useNavigation()
@@ -82,12 +83,31 @@ export default function MainPromoteurEvent({ route }) {
           },
           headerShown: false,
           tabBarActiveTintColor: '#00A6DB',
+          tabBarInactiveTintColor: Ability ? 'gray' : '#ecedee'
         })}
       >
         <tab.Screen name="EditEvent" component={EditEvent} />
-        <tab.Screen name="Statistiques" component={Statistiques} />
-        <tab.Screen name="Scanner" component={Scanner} />
-        <tab.Screen name="MainUsers" component={MainUsers} />
+        <tab.Screen name="Statistiques"
+        listeners={{
+          tabPress: e => {
+            if(!Ability) e.preventDefault();
+          },
+        }} 
+        component={Statistiques} />
+        <tab.Screen name="Scanner"
+        listeners={{
+          tabPress: e => {
+            if(!Ability) e.preventDefault();
+          },
+        }}
+        component={Scanner} />
+        <tab.Screen name="MainUsers"
+        listeners={{
+          tabPress: e => {
+            if(!Ability) e.preventDefault();
+          },
+        }}
+        component={MainUsers} />
       </tab.Navigator>
     </Provider>
   )
