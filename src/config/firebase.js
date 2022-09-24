@@ -1,7 +1,6 @@
-import firebase from 'firebase/compat/app'
 import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
 import { getFirestore } from "firebase/firestore";
+import { getStorage, ref, uploadBytes, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 import { getAuth } from "firebase/auth"
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
@@ -15,14 +14,14 @@ const firebaseConfig = {
   storageBucket: "database-projet-yo.appspot.com",
   messagingSenderId: "765016791714",
   appId: "1:765016791714:web:ca02d3d1124e7ce6f115fb",
-  measurementId: "G-0JS1SJS7NK"
+  measurementId: "G-0JS1SJS7NK",
 };
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 // Initialize Cloud Firestore and get a reference to the service
 const db = getFirestore(app);
-const auth = getAuth(app)
-const analytics = getAnalytics(app);
+const auth = getAuth(app);
+const storage = getStorage(app);
 
-export { db, auth, app, analytics }
+export { db, auth, storage, ref, uploadBytes, uploadBytesResumable, getDownloadURL }

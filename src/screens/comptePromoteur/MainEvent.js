@@ -7,7 +7,7 @@ import ProfilePicture from 'react-native-profile-picture'
 import { useNavigation } from '@react-navigation/native'
 import { theme } from '../../core/theme'
 import { EditEvent, Scanner, Statistiques, MainUsers } from './OfficePromoteur'
-import { ImagePickerExample } from "../../helpers/ImagePicker";
+import { imagePicker } from "../../helpers/ImagePicker";
 
 const tab = createBottomTabNavigator()
 
@@ -39,7 +39,7 @@ export default function MainPromoteurEvent({ route }) {
             />
             <TouchableOpacity
               onPress={async () => {
-                let image = await ImagePickerExample()
+                let image = await imagePicker('profils/','Votre profil a été mise a jour')
                 setProfil(image)
                 console.log(profil)
                 setIsPicture(true)
