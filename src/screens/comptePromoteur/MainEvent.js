@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { View, Text, StyleSheet, Platform, TouchableOpacity } from 'react-native'
 import { Provider } from 'react-native-paper'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
@@ -7,6 +7,7 @@ import ProfilePicture from 'react-native-profile-picture'
 import { useNavigation } from '@react-navigation/native'
 import { theme } from '../../core/theme'
 import { EditEvent, Scanner, Statistiques, MainUsers } from './OfficePromoteur'
+import { ImagePickerExample } from "../../helpers/ImagePicker";
 
 const tab = createBottomTabNavigator()
 
@@ -15,6 +16,8 @@ const entreprise = 'Nobisoft'
 export default function MainPromoteurEvent({ route }) {
   const IDEvent = route.params.ItemsId
   const Name = route.params.Name
+  const [isPicture, setIsPicture] = useState(false)
+  const [profil, setProfil] = useState('')
   const navigateur = useNavigation()
   navigateur.setOptions({
     headerStyle: {
@@ -28,14 +31,18 @@ export default function MainPromoteurEvent({ route }) {
           <Text style={styles.text}>{entreprise}</Text>
           <View>
             <ProfilePicture
-              isPicture={false}
+              isPicture={isPicture}
+              requirePicture={require("../../assets/Project.jpg")}
               backgroundColor="#D9D9D9"
               user={entreprise}
               shape="circle"
             />
             <TouchableOpacity
-              onPress={() => {
-                console.log(IDEvent)
+              onPress={async () => {
+                let image = await ImagePickerExample()
+                setProfil(image)
+                console.log(profil)
+                setIsPicture(true)
               }}
             >
               <Ionicons style={styles.camera} name="camera-sharp" size={20} />

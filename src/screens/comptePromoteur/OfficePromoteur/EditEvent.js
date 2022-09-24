@@ -24,19 +24,23 @@ export default function EditEvent() {
         setDatePickerVisibilityFin(true);
     }
 
-    const hideDatePicker = () => {
-        setDatePickerVisibility(false);
+    const hideDatePickerDebut = () => {
+        setDatePickerVisibilityDebut(false);
+    }
+
+    const hideDatePickerFin = () => {
+        setDatePickerVisibilityFin(false);
     }
 
     const handleConfirmFin = (date) => {
         setDateFin(date)
         setDateFinString(date.toUTCString())
-        hideDatePicker()
+        hideDatePickerFin()
     }
     const handleConfirmDebut = (date) => {
         setDateDebut(date)
         setDateDebutString(date.toUTCString())
-        hideDatePicker();
+        hideDatePickerDebut();
     }
 
     return (
@@ -66,7 +70,7 @@ export default function EditEvent() {
                             label="date debut"
                             value={dateDebutString}
                             showSoftInputOnFocus={false}
-                            onPressIn={() => {
+                            onTouchStart={() => {
                                 showDatePickerDebut()
                             }}
                         />
@@ -75,8 +79,9 @@ export default function EditEvent() {
                             mode="datetime"
                             locale="fr_FR"
                             minimumDate={new Date()}
+                            maximumDate={dateFinString ? dateFin : undefined}
                             onConfirm={handleConfirmDebut}
-                            onCancel={hideDatePicker}
+                            onCancel={hideDatePickerDebut}
                         />
                     </View>
                     <View style={styles.date}>
@@ -95,7 +100,7 @@ export default function EditEvent() {
                             locale="fr_FR"
                             minimumDate={dateDebut}
                             onConfirm={handleConfirmFin}
-                            onCancel={hideDatePicker}
+                            onCancel={hideDatePickerFin}
                         />
                     </View>
                 </View>
