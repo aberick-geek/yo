@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
-import { View, StyleSheet, AlertIOS, TouchableOpacity } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, Alert } from 'react-native'
 import { Text } from 'react-native-paper'
 import Background from '../components/Background'
-import Logo from '../components/Logo'
 import Header from '../components/Header'
 import Button from '../components/Button'
 import TextInput from '../components/TextInput'
@@ -13,144 +12,158 @@ import { passwordValidator } from '../helpers/passwordValidator'
 import { repeatpasswordValidator } from '../helpers/repeatpasswordValidator'
 import { nameValidator } from '../helpers/nameValidator'
 import { socialnameValidator } from '../helpers/socialnameValidator'
-import { ScrollView } from 'react-native-gesture-handler'
-import { useRef } from 'react'
-import { addItem } from '../services/ItemService'; 
-import { getFirestore } from 'firebase/firestore'
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
+import {auth} from '../config/firebase';
 import { collection, addDoc } from "firebase/firestore"; 
 import { db } from '../config/firebase';
-import { getAuth } from 'firebase/auth';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
-import { Form, FormItem } from 'react-native-form-component';
-import {auth} from '../config/firebase';;
 
 export default function RegisterScreen({ navigation }) {
-  async function create (){
-    try {
-      await addDoc(collection(db, "Promoteurs"), {
-        Date_Creation: "",
-        Email:email?.value,
-        ID:"",
-        Nom:name?.value,
-        Nom_Entreprise:socialname?.value,
-        Password:password?.value,
-        RCCM:RCCM?.value,
-      })
-
-      console.log("data submitted");
-    } catch(error) {
-      console.log(error);
-    }
-  }
-  
-
-  const register = async () => {
-    try {
-    const user = await createUserWithEmailAndPassword( auth, email, password);
-
-    console.log(user);
-    }
-    catch (error) {
-    console.log(error.message);
-    }
-  };
-  
+  const [socialname, setsocialname] = useState({ value: '', error: '' })
+  const [RCCM, setRCCM] = useState({ value: '', error:''})
   const [name, setName] = useState({ value: '', error: '' })
   const [email, setEmail] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
-  const [repeatpassword, setrepeatPassword] = useState({ value: '', error: '' })
-  const [socialname, setsocialname] = useState({ value: '', error:''})
-  const [RCCM, setRCCM] = useState({ value: '', error:''})
 
-  const onSignUpPressed = () => {
-  const nameError = nameValidator(name.value)
-  const emailError = emailValidator(email.value)
-  const passwordError = passwordValidator(password.value)
-  const repeatpasswordError = repeatpasswordValidator(repeatpassword.value)
-  const socialnameError = socialnameValidator(socialname.value)
-  const RCCMError = socialnameValidator(RCCM.value)
-  if (emailError || passwordError || nameError || socialnameError) {
-    setName({ ...name, error: nameError })
-    setEmail({ ...email, error: emailError })
-    setPassword({ ...password, error: passwordError })
-    setsocialname({ ...socialname, error: socialnameError })
-    setRCCM({ ...RCCM, error: RCCMError })
-    setrepeatPassword({ ...repeatpassword, error: repeatpasswordError })
-    return
-  }
-  navigation.reset({
-    index: 0,
-    routes: [{ name: 'Dashboard' }],
-  })
-}
+  const handleSignUp =() => {
+    const date = new Date()
+    const socialnameError = socialnameValidator(socialname.value)
+    const nameError = nameValidator(name.value)
+    const emailError = emailValidator(email.value)
+    const passwordError = passwordValidator(password.value)
+    const RCCMError = socialnameValidator(RCCM.value)
+    if (emailError || passwordError) {
+      setName({ ...name, error: nameError })
+      setEmail({ ...email, error: emailError })
+      setPassword({ ...password, error: passwordError })
+      setsocialname({ ...socialname, error: socialnameError })
+      setRCCM({ ...RCCM, error: RCCMError })
+      return
+    }
+    addDoc(collection(db, "Promoteurs"), {
+      Date_Creation: date,
+      Email:email?.value,
+      ID:"",
+      Nom:name?.value,
+      Nom_Entreprise:socialname?.value,
+      Password:password?.value,
+      RCCM:RCCM?.value,
+    })
+    auth
+      createUserWithEmailAndPassword(auth, email.value, password.value)
+        .then(userCredentials => {
+          const user = userCredentials.user;
+          console.log(user.email);
+          console.log(userCredentials)
+          navigation.reset({
+          index: 0,
+          routes: [{ name: 'LoginScreen' }],
+          })
+        })
+        // .catch(error => alert(error.message));
+        .catch(error => {
+          if (error.code === 'auth/email-already-in-use') {
+            console.log('');
+            Alert.alert("Cet utilisateur existe déja !", "Voulez vous vous connecter ?", [
+            {
+              text: 'Non',
+              onPress: () => console.log('Non Pressed'),
+              style: 'cancel',
+            },
+            { text: 'Oui', onPress: () => navigation.reset({
+              index: 0,
+              routes: [{ name: 'LoginScreen' }],
+            }) },
+          ]);}
+      
+          if (error.code === '') {
+            console.log('');
+            Alert.alert("Mot de passe incorrect", "Veillez réssayer", [
+              {
+                text: 'Annuler',
+                onPress: () => console.log('Cancel Pressed'),
+                style: 'cancel',
+              },
+              { text: 'OK', onPress: () => console.log('OK Pressed') },
+            ]);
+          }
+          if (error.code === '') {
+            console.log('');
+            Alert.alert("Utilisateur introuvable", "Veillez vérifier vos informations", [
+              {
+                text: 'Annuler',
+                onPress: () => console.log('Cancel Pressed'),
+                style: 'cancel',
+              },
+              { text: 'OK', onPress: () => console.log('OK Pressed') },
+            ]);
+          }
+      
+          console.error(error);
+        });
+    }
+    
   return (
     <Background>
       <BackButton goBack={navigation.goBack}/>
       <Header>Créer un compte promoteur</Header>
-        <TextInput
-          label="Nom du promoteur"
-          returnKeyType="next"
-          value={name.value}
-          onChangeText={(text) => setName({ value: text, error: '' })}
-          error={!!name.error}
-          errorText={name.error}
-          inlineImageLeft='user'
-        />
-        <TextInput
-          label="Nom de l'entreprise"
-          returnKeyType="next"
-          value={socialname.value}
-          onChangeText={(text) => setsocialname({ value: text, error: '' })}
-          error={!!socialname.error}
-          errorText={socialname.error}
-        />
-        <TextInput
-          label="RCCM"
-          returnKeyType="next"
-          value={RCCM.value}
-          onChangeText={(text) => setRCCM({ value: text, error: '' })}
-          error={!!RCCM.error}
-          errorText={RCCM.error}
-          textAlign={"center"}
-          autoCapitalize="characters"
-        />
-        <TextInput
-          label="Email"
-          returnKeyType="next"
-          value={email.value}
-          onChangeText={(text) => setEmail({ value: text, error: '' })}
-          error={!!email.error}
-          errorText={email.error}
-          autoCapitalize="none"
-          autoCompleteType="email"
-          textContentType="emailAddress"
-          keyboardType="email-address"
-        />
-        <TextInput
-          label="Mot de passe"
-          returnKeyType="done"
-          value={password.value}
-          onChangeText={(text) => setPassword({ value: text, error: '' })}
-          error={!!password.error}
-          errorText={password.error}
-          secureTextEntry
-        />
-        {/* <TextInput
-          label="Confirmer le mot de passe"
-          returnKeyType="done"
-          value={repeatpassword.value}
-          onChangeText={(text) => setrepeatPassword({ value: text, error: '' })}
-          error={!!repeatpassword.error}
-          errorText={repeatpassword.error}
-          secureTextEntry
-        /> */}
-        <Button
-          mode="contained"
-          onClick={register}
-          style={{ marginTop: 24 }}
-        >
-        INSCRIPTION
-        </Button>
+      <TextInput
+      label="Email"
+      returnKeyType="next"
+      value={email.value}
+      onChangeText={(text) => setEmail({ value: text, error: '' })}
+      error={!!email.error}
+      errorText={email.error}
+      autoCapitalize="none"
+      autoCompleteType="email"
+      textContentType="emailAddress"
+      keyboardType="email-address"
+    />
+    <TextInput
+        label="Nom du promoteur"
+        returnKeyType="next"
+        value={name.value}
+        onChangeText={(text) => setName({ value: text, error: '' })}
+        error={!!name.error}
+        errorText={name.error}
+        inlineImageLeft='user'
+
+      />
+    <TextInput
+        label="Nom de l'entreprise"
+        returnKeyType="next"
+        value={socialname.value}
+        onChangeText={(text) => setsocialname({ value: text, error: '' })}
+        error={!!socialname.error}
+        errorText={socialname.error}
+      />
+      <TextInput
+
+        label="RCCM"
+        returnKeyType="next"
+        value={RCCM.value}
+        onChangeText={(text) => setRCCM({ value: text, error: '' })}
+        error={!!RCCM.error}
+        errorText={RCCM.error}
+        textAlign={"center"}
+        autoCapitalize="characters"
+      />
+    <TextInput
+      label="Mot de passe"
+      returnKeyType="done"
+      value={password.value}
+      onChangeText={(text) => setPassword({ value: text, error: '' })}
+      error={!!password.error}
+      errorText={password.error}
+      secureTextEntry
+    />
+      <Button
+      mode="contained"
+      onPress={handleSignUp}
+      style={{ marginTop: 24 }}
+      >
+    INSCRIPTION
+    </Button>
+         
         <View style={styles.row}>
           <Text>Vous avez déjà un compte ?</Text>
         <TouchableOpacity onPress={() => navigation.replace('LoginScreen')}>
@@ -158,16 +171,16 @@ export default function RegisterScreen({ navigation }) {
         </TouchableOpacity>
         </View>
     </Background>
-  )
-}
+  )}
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    marginTop: 4,
-  },
-  link: {
-    fontWeight: 'bold',
-    color: theme.colors.primary,
-  },
-})
+  const styles = StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      marginTop: 4,
+    },
+    link: {
+      fontWeight: 'bold',
+      color: theme.colors.primary,
+    },
+  })
+  

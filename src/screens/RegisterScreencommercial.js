@@ -11,27 +11,93 @@ import { theme } from '../core/theme'
 import { emailValidator } from '../helpers/emailValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
 import { nameValidator } from '../helpers/nameValidator'
+import {auth} from '../config/firebase';;
+import { collection, addDoc } from "firebase/firestore"; 
+import { db } from '../config/firebase';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 
 export default function RegisterScreen({ navigation }) {
   const [name, setName] = useState({ value: '', error: '' })
   const [email, setEmail] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
 
-  const onSignUpPressed = () => {
+  const handleSignUp =() => {
+    const date = new Date()
+    // const socialnameError = socialnameValidator(socialname.value)
     const nameError = nameValidator(name.value)
     const emailError = emailValidator(email.value)
     const passwordError = passwordValidator(password.value)
-    if (emailError || passwordError || nameError) {
+    // const RCCMError = socialnameValidator(RCCM.value)
+    if (emailError || passwordError) {
       setName({ ...name, error: nameError })
       setEmail({ ...email, error: emailError })
       setPassword({ ...password, error: passwordError })
+      // setsocialname({ ...socialname, error: socialnameError })
+      // setRCCM({ ...RCCM, error: RCCMError })
       return
     }
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Dashboard' }],
+    addDoc(collection(db, "Commercial"), {
+      Date_Creation: date,
+      Email:email?.value,
+      ID:"",
+      Nom:name?.value,
+      // Nom_Entreprise:socialname?.value,
+      Password:password?.value,
+      // RCCM:RCCM?.value,
     })
-  }
+    auth
+      createUserWithEmailAndPassword(auth, email.value, password.value)
+        .then(userCredentials => {
+          const user = userCredentials.user;
+          console.log(user.email);
+          console.log(userCredentials)
+          navigation.reset({
+          index: 0,
+          routes: [{ name: 'LoginScreencommercial' }],
+          })
+        })
+        // .catch(error => alert(error.message));
+        .catch(error => {
+          if (error.code === 'auth/email-already-in-use') {
+            console.log('');
+            Alert.alert("Cet utilisateur existe déja !", "Voulez vous vous connecter ?", [
+            {
+              text: 'Non',
+              onPress: () => console.log('Non Pressed'),
+              style: 'cancel',
+            },
+            { text: 'Oui', onPress: () => navigation.reset({
+              index: 0,
+              routes: [{ name: 'LoginScreen' }],
+            }) },
+          ]);}
+      
+          if (error.code === '') {
+            console.log('');
+            Alert.alert("Mot de passe incorrect", "Veillez réssayer", [
+              {
+                text: 'Annuler',
+                onPress: () => console.log('Cancel Pressed'),
+                style: 'cancel',
+              },
+              { text: 'OK', onPress: () => console.log('OK Pressed') },
+            ]);
+          }
+          if (error.code === '') {
+            console.log('');
+            Alert.alert("Utilisateur introuvable", "Veillez vérifier vos informations", [
+              {
+                text: 'Annuler',
+                onPress: () => console.log('Cancel Pressed'),
+                style: 'cancel',
+              },
+              { text: 'OK', onPress: () => console.log('OK Pressed') },
+            ]);
+          }
+      
+          console.error(error);
+        });
+    }
 
   return (
     <Background>
@@ -69,7 +135,7 @@ export default function RegisterScreen({ navigation }) {
       />
       <Button
         mode="contained"
-        onPress={onSignUpPressed}
+        onPress={handleSignUp}
         style={{ marginTop: 24 }}
       >
         INSCRIPTION

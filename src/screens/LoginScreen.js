@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { TouchableOpacity, StyleSheet, View } from 'react-native'
+import { TouchableOpacity, StyleSheet, View, Alert} from 'react-native'
 import { Text } from 'react-native-paper'
 import Background from '../components/Background'
 import Logo from '../components/Logo'
@@ -8,30 +8,75 @@ import Button from '../components/Button'
 import TextInput from '../components/TextInput'
 import BackButton from '../components/BackButton'
 import { theme } from '../core/theme'
-import { socialnameValidator } from '../helpers/socialnameValidator'
+import { emailValidator } from '../helpers/emailValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
 import { doc, setDoc } from "firebase/firestore"; 
 import { db } from '../config/firebase'
+import {auth} from '../config/firebase';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 
 export default function LoginScreen({ navigation }) {
-  const [Socialname, setSocialname] = useState({ value: '', error: '' })
+  const [email, setemail] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
 
-  const onLoginPressed = () => {
-    const SocialnameError = socialnameValidator(Socialname.value)
+  const handleSignIn =() => {
+    const emailError = emailValidator(email.value)
     const passwordError = passwordValidator(password.value)
-
-    if (SocialnameError || passwordError) {
-      setSocialname({ ...Socialname, error: SocialnameError })
+    if (emailError || passwordError) {
+      setemail({ ...email, error: emailError })
       setPassword({ ...password, error: passwordError })
       return
     }
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Dashboard' }],
-    })
+    auth
+       signInWithEmailAndPassword(auth, email.value, password.value)
+      .then(userCredentials => {
+        const user = userCredentials.user;
+        console.log(user.email);
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Dashboard' }],
+          })
+      })
+      .catch(error => {
+        // console.log(error)
+        if (error.code === 'auth/wrong-password') {
+          console.log('');
+          Alert.alert("Mot de passe incorrect", "Veillez réessayer", [
+            {
+              text: 'Annuler',
+              onPress: () => console.log('Cancel Pressed'),
+              style: 'cancel',
+            },
+            { text: 'OK', onPress: () => console.log('OK Pressed') },
+          ]);
+        }
+        if (error.code === 'auth/too-many-requests') {
+          console.log('');
+          Alert.alert("Trop de tentative", "Votre compte a été temporairement bloqué", [
+            {
+              text: 'Annuler',
+              onPress: () => console.log('Cancel Pressed'),
+              style: 'cancel',
+            },
+            { text: 'OK', onPress: () => console.log('OK Pressed') },
+          ]);
+        }
+        if (error.code === 'auth/user-not-found') {
+          console.log('');
+          Alert.alert("Utilisateur introuvable", "Veillez vérifier vos informations", [
+            {
+              text: 'Annuler',
+              onPress: () => console.log('Cancel Pressed'),
+              style: 'cancel',
+            },
+            { text: 'OK', onPress: () => console.log('OK Pressed') },
+          ]);
+        }
+    
+        console.error(error);
+      });
   }
-
+ 
   return (
     <Background>
       <View style={styles.ScrollView}>
@@ -39,12 +84,12 @@ export default function LoginScreen({ navigation }) {
         <Logo />
         <Header>Compte promoteur</Header>
         <TextInput
-          label="Nom de l'entreprise"
+          label="email"
           returnKeyType="next"
-          value={Socialname.value}
-          onChangeText={(text) => setSocialname({ value: text, error: '' })}
-          error={!!Socialname.error}
-          errorText={Socialname.error}
+          value={email}
+          onChangeText={(text) => setemail({ value: text, error: '' })}
+          error={!!email.error}
+          errorText={email.error}
           autoCapitalize="none"
           autoCompleteType="email"
           textContentType="emailAddress"
@@ -53,8 +98,8 @@ export default function LoginScreen({ navigation }) {
 
         <TextInput
           label="Mot de passe"
-          returnKeyType="done"
-          value={password.value}
+          // returnKeyType="done"
+          value={password}
           onChangeText={(text) => setPassword({ value: text, error: '' })}
           error={!!password.error}
           errorText={password.error}
@@ -67,7 +112,7 @@ export default function LoginScreen({ navigation }) {
             <Text style={styles.forgot}>Mot de passe oublié ?</Text>
           </TouchableOpacity>
         </View>
-        <Button mode="contained" onPress={onLoginPressed}>
+        <Button mode="contained" onPress={handleSignIn}>
           Connexion
         </Button>
         <View style={styles.row}>

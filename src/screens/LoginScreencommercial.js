@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { TouchableOpacity, StyleSheet, View } from 'react-native'
+import { TouchableOpacity, StyleSheet, View, Alert } from 'react-native'
 import { Text } from 'react-native-paper'
 import Background from '../components/Background'
 import Logo from '../components/Logo'
@@ -10,23 +10,71 @@ import BackButton from '../components/BackButton'
 import { theme } from '../core/theme'
 import { emailValidator } from '../helpers/emailValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
+import {auth} from '../config/firebase';;
+import { collection, addDoc } from "firebase/firestore"; 
+import { db } from '../config/firebase';
 
 export default function LoginScreencommercial({ navigation }) {
-  const [email, setEmail] = useState({ value: '', error: '' })
+  const [email, setemail] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
 
-  const onLoginPressed = () => {
+  const handleSignIn =() => {
     const emailError = emailValidator(email.value)
     const passwordError = passwordValidator(password.value)
     if (emailError || passwordError) {
-      setEmail({ ...email, error: emailError })
+      setemail({ ...email, error: emailError })
       setPassword({ ...password, error: passwordError })
       return
     }
-    navigation.reset({
-      index: 0,
-      routes: [{ name: 'Dashboard' }],
-    })
+    auth
+       signInWithEmailAndPassword(auth, email.value, password.value)
+      .then(userCredentials => {
+        const user = userCredentials.user;
+        console.log(user.email);
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'Dashboard' }],
+          })
+      })
+      .catch(error => {
+        // console.log(error)
+        if (error.code === 'auth/wrong-password') {
+          console.log('');
+          Alert.alert("Mot de passe incorrect", "Veillez réessayer", [
+            {
+              text: 'Annuler',
+              onPress: () => console.log('Cancel Pressed'),
+              style: 'cancel',
+            },
+            { text: 'OK', onPress: () => console.log('OK Pressed') },
+          ]);
+        }
+        if (error.code === 'auth/too-many-requests') {
+          console.log('');
+          Alert.alert("Trop de tentative", "Votre compte a été temporairement bloqué", [
+            {
+              text: 'Annuler',
+              onPress: () => console.log('Cancel Pressed'),
+              style: 'cancel',
+            },
+            { text: 'OK', onPress: () => console.log('OK Pressed') },
+          ]);
+        }
+        if (error.code === 'auth/user-not-found') {
+          console.log('');
+          Alert.alert("Utilisateur introuvable", "Veillez vérifier vos informations", [
+            {
+              text: 'Annuler',
+              onPress: () => console.log('Cancel Pressed'),
+              style: 'cancel',
+            },
+            { text: 'OK', onPress: () => console.log('OK Pressed') },
+          ]);
+        }
+    
+        console.error(error);
+      });
   }
 
   return (
@@ -38,7 +86,7 @@ export default function LoginScreencommercial({ navigation }) {
         label="Email"
         returnKeyType="next"
         value={email.value}
-        onChangeText={(text) => setEmail({ value: text, error: '' })}
+        onChangeText={(text) => setemail({ value: text, error: '' })}
         error={!!email.error}
         errorText={email.error}
         autoCapitalize="none"
@@ -62,7 +110,7 @@ export default function LoginScreencommercial({ navigation }) {
           <Text style={styles.forgot}>Mot de passe oublié ?</Text>
         </TouchableOpacity>
       </View>
-      <Button mode="contained" onPress={onLoginPressed}>
+      <Button mode="contained" onPress={handleSignIn}>
         Connexion
       </Button>
       <View style={styles.row}>

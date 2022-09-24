@@ -5,13 +5,14 @@ import { theme } from '../core/theme'
 export default function Background({ children }) {
   return (
     <ImageBackground
-      source={require('../assets/background_dot.png')}
-      resizeMode="repeat"
+      opacity={0.0}
+      // source={require('../assets/bac.jpg')}
+      // resizeMode="repeat"
       style={styles.background}
     >
-      <KeyboardAvoidingView style={styles.container}>
-        {children}
-      </KeyboardAvoidingView>
+    <KeyboardAvoidingView style={styles.container}>
+      {children}
+    </KeyboardAvoidingView>
     </ImageBackground>
   )
 }
@@ -21,6 +22,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width: '100%',
     backgroundColor: theme.colors.surface,
+    opacity: 2,
   },
   container: {
     flex: 1,
