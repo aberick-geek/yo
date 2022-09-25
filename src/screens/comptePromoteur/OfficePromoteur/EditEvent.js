@@ -1,5 +1,5 @@
 import React, { useState,memo } from 'react'
-import { View, Text, Image, StyleSheet, ScrollView, Platform, TouchableOpacity, FlatList, Dimensions } from "react-native"
+import { View, Text, StyleSheet, ScrollView, Platform, TouchableOpacity, FlatList, Dimensions } from "react-native"
 import Background from '../../../components/Background'
 import Header from '../../../components/Header'
 import TextInput from "../../../components/TextInput"
@@ -7,13 +7,14 @@ import Button from "../../../components/Button"
 import DateTimePickerModal from "react-native-modal-datetime-picker"
 import Ionicons from 'react-native-vector-icons/FontAwesome5'
 import { imagePicker } from '../../../helpers/ImagePicker'
+import { Image } from 'react-native-elements';
 import Animated, {interpolate , useSharedValue, Extrapolate, useAnimatedStyle} from 'react-native-reanimated'
 
 const AnimatedFlatList = Animated.createAnimatedComponent(FlatList)
 const SRC_WIDTH = Dimensions.get('window').width
 const CARD_LENGTH = Platform.OS === 'ios' ? SRC_WIDTH*0.75 : SRC_WIDTH*0.8
 const SPACING = SRC_WIDTH*0.01
-const SIDECARD_LENGTH = Platform.OS === 'ios' ? (SRC_WIDTH*0.07)/2 : (SRC_WIDTH*0.18)/2
+const SIDECARD_LENGTH = Platform.OS === 'ios' ? (SRC_WIDTH*0.07)/2 : (SRC_WIDTH*0.09)/2
 
 function Item({index, scrollx, lastIndex}){
 
@@ -44,6 +45,7 @@ function Item({index, scrollx, lastIndex}){
             marginRight: index== lastIndex? SIDECARD_LENGTH : SPACING,
         }]}>
             <Image 
+                transition={true}
                 source={require('../../../assets/téléchargement.jpeg')}
                 style={styles.ItemImage}
             />
@@ -73,6 +75,26 @@ export default function EditEvent() {
         },
         {
         id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
+        title: 'Festival Fomaric',
+        subtitle: "Créé il y'a 2 minutes",
+        },
+        {
+        id: 'bd7acpee-c1b1-46c2-aed5-3ad53abb28ba',
+        title: 'Festival des couloirs',
+        subtitle: "Créé il y'a 2 minutes",
+        },
+        {
+        id: '3acp8afc-c6b05-48d3-a4f8-fbd91aa97f63',
+        title: 'Festival Fomaric',
+        subtitle: "Créé il y'a 2 minutes",
+        },
+        {
+        id: 'bd7acbea-c1f1-46c2-aed5-3ad53abb28ba',
+        title: 'Festival des couloirs',
+        subtitle: "Créé il y'a 2 minutes",
+        },
+        {
+        id: '3ac68afc-c6f5-48d3-a4f8-fbd91aa97f63',
         title: 'Festival Fomaric',
         subtitle: "Créé il y'a 2 minutes",
         },
@@ -186,7 +208,6 @@ export default function EditEvent() {
                             scrollEventThrottle={16}
                             showsHorizontalScrollIndicator={false}
                             decelerationRate={0.8}
-                            snapToInterval={CARD_LENGTH + (SPACING*5)}
                             disableIntervalMomentum={true}
                             disableScrollViewPanResponder={true}
                             snapToAlignment={'center'}
@@ -263,7 +284,7 @@ const styles = StyleSheet.create({
         alignItems: 'flex-end',
     },
     pickerPictureButton: {
-        width: '100%'
+        width: '100%',
     },
     textGalerie: {
         fontSize: 20,
@@ -285,6 +306,7 @@ const styles = StyleSheet.create({
     deletePicture: {
         position: 'absolute',
         bottom: 15,
-        right: 15
+        right: 15,
+        padding: 5,
     }
 })

@@ -46,7 +46,7 @@ export default function MainPromoteurEvent({ route }) {
                 setIsPicture(true)
               }}
             >
-              <Ionicons style={styles.camera} name="camera-sharp" size={20} />
+              <Ionicons style={styles.camera} name="camera-sharp" color={'gray'} size={20} />
             </TouchableOpacity>
           </View>
         </View>

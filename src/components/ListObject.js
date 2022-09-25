@@ -34,7 +34,7 @@ export default function ListObject({ Data, navigator }) {
                 </View>
               </View>
               <View style={styles.ChevronIcon}>
-                <Ionicons name='angle-right' size={20} color={'#DADADA'} />
+                <Ionicons name='angle-right' size={20} color={'gray'} />
               </View>
             </View>
           </TouchableOpacity>

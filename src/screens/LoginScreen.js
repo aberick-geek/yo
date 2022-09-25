@@ -86,7 +86,7 @@ export default function LoginScreen({ navigation }) {
         <TextInput
           label="email"
           returnKeyType="next"
-          value={email}
+          value={email.value}
           onChangeText={(text) => setemail({ value: text, error: '' })}
           error={!!email.error}
           errorText={email.error}
@@ -99,7 +99,7 @@ export default function LoginScreen({ navigation }) {
         <TextInput
           label="Mot de passe"
           // returnKeyType="done"
-          value={password}
+          value={password.value}
           onChangeText={(text) => setPassword({ value: text, error: '' })}
           error={!!password.error}
           errorText={password.error}

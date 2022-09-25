@@ -15,6 +15,7 @@ import ListObject from '../../components/ListObject'
 import Bottombutton from '../../components/Bottombutton'
 import Background from '../../components/Background'
 import Header from '../../components/Header'
+import Ionicons from 'react-native-vector-icons/FontAwesome5';
 
 export default function ListeEvent({ navigation }) {
   const [data, setData] = useState([
@@ -73,6 +74,9 @@ export default function ListeEvent({ navigation }) {
         </View>
         <View style={styles.bottomView}>
           <Bottombutton style={styles.bottombutton} subject={'évènement'} onPress={() => navigation.navigate('MainEvent',{screen: 'EditEvent',params: {Ability: false}})} />
+          <TouchableOpacity onPress={()=> navigation.navigate('OptionAccountPromoteur')}>
+            <Ionicons name={'list'} color={'black'} style={{alignSelf: 'flex-end'}} size={22} />
+          </TouchableOpacity> 
         </View>
       </View>
     </KeyboardAvoidingView>
