@@ -56,7 +56,7 @@ export default function RegisterScreen({ navigation }) {
           console.log(userCredentials)
           navigation.reset({
           index: 0,
-          routes: [{ name: 'LoginScreen' }],
+          routes: [{ name: 'Dashboard' }],
           })
         })
         // .catch(error => alert(error.message));

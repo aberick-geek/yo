@@ -9,6 +9,7 @@ import {
   RegisterScreen,
   ResetPasswordScreen,
   Dashboard,
+  DashboardCommercial,
   RegisterScreencommercial,
   LoginScreencommercial
 } from './screens'
@@ -46,6 +47,7 @@ export default function App() {
           <Stack.Screen name="LoginScreen" component={LoginScreen} />
           <Stack.Screen name="RegisterScreen" component={RegisterScreen} />
           <Stack.Screen name="Dashboard" component={Dashboard} />
+          <Stack.Screen name="DashboardCommercial" component={DashboardCommercial} />
 
           <Stack.Screen
             name="ResetPasswordScreen"

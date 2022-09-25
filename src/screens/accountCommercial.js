@@ -10,7 +10,7 @@ export default function MainPromoteur() {
   return (
     <Provider theme={theme}>
       <Stack.Navigator
-        initialRouteName="ListeEvent"
+        initialRouteName="ListeEventCommercial"
         screenOptions={{
           headerShown: true
         }}

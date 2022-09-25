@@ -17,7 +17,9 @@ import Background from '../../components/Background'
 import Header from '../../components/Header'
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 
+
 export default function ListeEvent({ navigation }) {
+  useEffect(()=>console.log('hey Promoteur'),[])
   const [data, setData] = useState([
     {
       id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
@@ -68,7 +70,7 @@ export default function ListeEvent({ navigation }) {
           <View style={styles.renderList}>
             <ScrollView>
               {dataFilter.length == 0 ? 
-                <ListEmpty subject="évènement" addSubject /> : <ListObject Data={dataFilter} navigator={navigation} />}
+                <ListEmpty subject="évènement" addSubject /> : <ListObject Data={dataFilter} navigator={navigation} screen={'MainEvent'} />}
             </ScrollView>
           </View>
         </View>

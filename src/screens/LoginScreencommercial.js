@@ -34,7 +34,7 @@ export default function LoginScreencommercial({ navigation }) {
         console.log(user.email);
         navigation.reset({
           index: 0,
-          routes: [{ name: 'Dashboard' }],
+          routes: [{ name: 'DashboardCommercial' }],
           })
       })
       .catch(error => {

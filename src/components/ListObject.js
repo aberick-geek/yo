@@ -9,17 +9,18 @@ import {
   SafeAreaView,
 } from "react-native";
 
-export default function ListObject({ Data, navigator }) {
+export default function ListObject({ Data, navigator, screen }) {
   return (
     <SafeAreaView style={styles.containers}>
       {
         Data.map((item, index) => (
           <TouchableOpacity key={item.id} onPress={() => {
-            navigator.navigate('MainEvent', {
+            navigator.navigate(screen, {
               ItemsId: item.id,
               Name: item.name,
               Ability: true
             })
+            console.log(screen)
           }
           }>
             <View style={[styles.itemContainer, {
