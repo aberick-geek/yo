@@ -2,7 +2,8 @@ import React from 'react'
 import { Provider } from 'react-native-paper'
 import { createStackNavigator } from '@react-navigation/stack'
 import { theme } from '../core/theme'
-import { ListeEvent, MainEvent } from './comptePromoteur'
+import { ListeEventCommercial} from './compteCommercial'
+import { MainEventCommercial } from './comptePromoteur'
 const Stack = createStackNavigator()
 
 export default function MainPromoteur() {
@@ -14,8 +15,8 @@ export default function MainPromoteur() {
           headerShown: true
         }}
       >
-        <Stack.Screen name="ListeEvent" component={ListeEvent} />
-        <Stack.Screen name="MainEvent" component={MainEvent} />
+        <Stack.Screen name="ListeEventCommercial" component={ListeEventCommercial} />
+        <Stack.Screen name="MainEventCommercial" component={MainEventCommercial} />
       </Stack.Navigator>
     </Provider>
   )
