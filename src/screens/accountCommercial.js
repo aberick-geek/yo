@@ -2,8 +2,7 @@ import React from 'react'
 import { Provider } from 'react-native-paper'
 import { createStackNavigator } from '@react-navigation/stack'
 import { theme } from '../core/theme'
-import { ListeEventCommercial} from './compteCommercial'
-import { MainEventCommercial } from './comptePromoteur'
+import { ListeEventCommercial, MainEventCommercial , OptionAccountCommercial } from './compteCommercial'
 const Stack = createStackNavigator()
 
 export default function MainPromoteur() {
@@ -17,6 +16,12 @@ export default function MainPromoteur() {
       >
         <Stack.Screen name="ListeEventCommercial" component={ListeEventCommercial} />
         <Stack.Screen name="MainEventCommercial" component={MainEventCommercial} />
+        <Stack.Screen name="OptionAccountCommercial" component={OptionAccountCommercial} 
+        options={{
+          Title: 'parametres',
+          headerTitle: 'parametres du compte commercial'
+          }}
+          />
       </Stack.Navigator>
     </Provider>
   )
