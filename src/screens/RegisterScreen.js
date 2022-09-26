@@ -39,7 +39,7 @@ export default function RegisterScreen({ navigation }) {
       setRCCM({ ...RCCM, error: RCCMError })
       return
     }
-    addDoc(collection(db, "Promoteurs"), {
+    const IdPromoteur = addDoc(collection(db, "Promoteurs"), {
       Date_Creation: date,
       Email:email?.value,
       ID:"",
@@ -56,7 +56,7 @@ export default function RegisterScreen({ navigation }) {
           console.log(userCredentials)
           navigation.reset({
           index: 0,
-          routes: [{ name: 'Dashboard' }],
+          routes: [{ name: 'Dashboard', params: IdPromoteur }],
           })
         })
         // .catch(error => alert(error.message));

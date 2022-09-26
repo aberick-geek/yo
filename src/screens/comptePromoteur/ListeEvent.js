@@ -16,10 +16,16 @@ import Bottombutton from '../../components/Bottombutton'
 import Background from '../../components/Background'
 import Header from '../../components/Header'
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
+import { db } from '../../config/firebase'
+import { select } from '../../helpers/request'
 
 
 export default function ListeEvent({ navigation }) {
-  useEffect(()=>console.log('hey Promoteur'),[])
+  useEffect(()=>{
+    console.log('hey Promoteur')
+    select(db,'Promoteurs')
+  },[])
+  
   const [data, setData] = useState([
     {
       id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
@@ -76,7 +82,7 @@ export default function ListeEvent({ navigation }) {
         </View>
         <View style={styles.bottomView}>
           <Bottombutton style={styles.bottombutton} subject={'évènement'} onPress={() => navigation.navigate('MainEvent',{screen: 'EditEvent',params: {Ability: false}})} />
-          <TouchableOpacity onPress={()=> navigation.navigate('OptionAccountPromoteur')}>
+          <TouchableOpacity style={{ width:30 }} onPress={()=> navigation.navigate('OptionAccountPromoteur')}>
             <Ionicons name={'list'} color={'black'} style={{alignSelf: 'flex-end'}} size={22} />
           </TouchableOpacity> 
         </View>

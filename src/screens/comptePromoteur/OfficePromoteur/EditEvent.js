@@ -1,4 +1,4 @@
-import React, { useState,memo } from 'react'
+import React, { useState } from 'react'
 import { View, Text, StyleSheet, ScrollView, Platform, TouchableOpacity, FlatList, Dimensions } from "react-native"
 import Background from '../../../components/Background'
 import Header from '../../../components/Header'
@@ -9,6 +9,9 @@ import Ionicons from 'react-native-vector-icons/FontAwesome5'
 import { imagePicker } from '../../../helpers/ImagePicker'
 import { Image } from 'react-native-elements';
 import Animated, {interpolate , useSharedValue, Extrapolate, useAnimatedStyle} from 'react-native-reanimated'
+import { validatorInput } from '../../../helpers/validatorInputEmpty'
+import { insert, update } from '../../../helpers/request'
+import { db } from '../../../config/firebase'
 
 const AnimatedFlatList = Animated.createAnimatedComponent(FlatList)
 const SRC_WIDTH = Dimensions.get('window').width
@@ -56,13 +59,16 @@ function Item({index, scrollx, lastIndex}){
     )
 }
 
-export default function EditEvent() {
+export default function EditEvent({route, navigation}) {
+    const ability = route.params.Ability
     const [name, setName] = useState({ value: '', error: '' })
+    const [nameEvent, setNameEvent] = useState({ value: '', error: '' })
+    const [where, setWhere] = useState({ value: '', error: '' })
     const [dateDebut, setDateDebut] = useState(new Date());
     const [dateFin, setDateFin] = useState(new Date());
-    const [dateDebutString, setDateDebutString] = useState('');
-    const [dateFinString, setDateFinString] = useState('');
-    const [description, setDescription] = useState('');
+    const [dateDebutString, setDateDebutString] = useState({ value: '', error: '' });
+    const [dateFinString, setDateFinString] = useState({ value: '', error: '' });
+    const [description, setDescription] = useState({ value: '', error: '' });
     const [isDatePickerVisibleDebut, setDatePickerVisibilityDebut] = useState(false)
     const [isDatePickerVisibleFin, setDatePickerVisibilityFin] = useState(false)
     const [scrollx, setScrollx]=useState(0)
@@ -114,13 +120,54 @@ export default function EditEvent() {
     }
     const handleConfirmFin = (date) => {
         setDateFin(date)
-        setDateFinString(date.toUTCString())
+        setDateFinString({ value: date.toUTCString(), error: '' })
         hideDatePickerFin()
     }
     const handleConfirmDebut = (date) => {
         setDateDebut(date)
-        setDateDebutString(date.toUTCString())
+        setDateDebutString({ value: date.toUTCString(), error: '' })
         hideDatePickerDebut();
+    }
+    const handlePushEvent =() => {
+        const nameError = validatorInput(name.value,'le nom du promoteur ne peut etre vide')
+        const whereError = validatorInput(where.value, 'vous devez indiquer un lieu')
+        const DescriptionError = validatorInput(where.value, 'ce champ ne peut étre vide')
+        const dateDebutError = validatorInput(dateDebutString.value, 'vous devez indiquer une date de debut')
+        const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
+        const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
+        if (nameError || whereError || DescriptionError || dateDebutError || dateFinError || nameEventError) {
+          setName({ ...name, error: nameError })
+          setWhere({ ...where, error: whereError })
+          setDescription({ ...description, error: DescriptionError })
+          setDateDebutString({ ...dateDebut, error: dateDebutError })
+          setDateFinString({ ...dateFin, error: dateFinError })
+          setNameEvent({ ...nameEvent, error: nameEventError })
+          return
+        }else{
+            if(!ability){
+                const IdEvenement = insert(db,{
+                    Date_Creation: new Date(),
+                    NomEvenement: nameEvent.value,
+                    NomPromoteur: name.value,
+                    Lieu: where.value,
+                    dateDebut: dateDebutString.value,
+                    dateFin: dateFinString.value,
+                    Description: description.value
+                },"l'évènement a bien été enregistré")
+                navigation.goBack()
+                console.log(IdEvenement)
+            }else{
+                update(db,{
+                    Date_Creation: new Date(),
+                    NomEvenement: nameEvent.value,
+                    NomPromoteur: name.value,
+                    Lieu: where.value,
+                    dateDebut: dateDebutString.value,
+                    dateFin: dateFinString.value,
+                    Description: description.value
+                },"les modification apporté ont été enregistré")
+            }
+        }
     }
 
     return (
@@ -134,34 +181,44 @@ export default function EditEvent() {
                         returnKeyType="next"
                         label="Nom de l'évènement"
                         style={styles.inputText}
+                        value={nameEvent.value}
+                        onChangeText={(text) => setNameEvent({ value: text, error: '' })}
+                        error={!!nameEvent.error}
+                        errorText={nameEvent.error}
+                    />
+                    <TextInput
+                        label="Entrez le Lieu"
+                        style={styles.inputText}
+                        value={where.value}
+                        onChangeText={(text) => setWhere({ value: text, error: '' })}
+                        error={!!where.error}
+                        errorText={where.error}
+                    />
+                    <TextInput
+                        label="Nom du promoteur"
+                        style={styles.inputText}
                         value={name.value}
                         onChangeText={(text) => setName({ value: text, error: '' })}
                         error={!!name.error}
                         errorText={name.error}
                     />
-                    <TextInput
-                        label="Entrez le Lieu"
-                        style={styles.inputText}
-                    />
-                    <TextInput
-                        label="Nom du promoteur"
-                        style={styles.inputText}
-                    />
                     <View style={styles.date}>
                         <TextInput
                             label="date debut"
-                            value={dateDebutString}
+                            value={dateDebutString.value}
                             showSoftInputOnFocus={false}
                             onPressIn={() => {
                                 showDatePickerDebut()
                             }}
+                            error={!!dateDebutString.error}
+                            errorText={dateDebutString.error}
                         />
                         <DateTimePickerModal
                             isVisible={isDatePickerVisibleDebut}
                             mode="datetime"
                             locale="fr_FR"
                             minimumDate={new Date()}
-                            maximumDate={dateFinString ? dateFin : undefined}
+                            maximumDate={dateFinString.value ? dateFin : undefined}
                             onConfirm={handleConfirmDebut}
                             onCancel={hideDatePickerDebut}
                         />
@@ -169,11 +226,13 @@ export default function EditEvent() {
                     <View style={styles.date}>
                         <TextInput
                             label="date fin"
-                            value={dateFinString}
+                            value={dateFinString.value}
                             showSoftInputOnFocus={false}
                             onPressIn={() => {
                                 showDatePickerFin()
                             }}
+                            error={!!dateFinString.error}
+                            errorText={dateFinString.error}
                         />
                         <DateTimePickerModal
                             isVisible={isDatePickerVisibleFin}
@@ -189,9 +248,11 @@ export default function EditEvent() {
                     label="Description"
                     multiline
                     numberOfLines={4}
-                    value={description}
-                    onChangeText={(description) => { setDescription(description) }}
+                    value={description.value}
                     style={styles.inputText}
+                    onChangeText={(text) => setDescription({ value: text, error: '' })}
+                    error={!!description.error}
+                    errorText={description.error}
                 />
                 <View style={styles.galerie}> 
                     <View style={styles.galerieLabel}>
@@ -226,7 +287,7 @@ export default function EditEvent() {
                     </Animated.View>}
                 </View>
                 <View style={styles.pushButton}>
-                    <Button mode="contained" onPress={() => { console.log('ok'); }}>
+                    <Button mode="contained" onPress={() => { handlePushEvent() }}>
                         Publier
                     </Button>
                 </View>

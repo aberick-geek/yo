@@ -9,7 +9,6 @@ import { BottomSheet } from 'react-native-btr';
 import Button from "../../../components/Button";
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import { SocialIcon } from 'react-native-elements';
-import Clipboard from '@react-native-clipboard/clipboard';
 
 export default function MainUsers({navigation}) {
     const [searchFocus, setSearchFocus] = useState(false)
@@ -77,7 +76,7 @@ export default function MainUsers({navigation}) {
     };
     useEffect(() => { setDataFilter(data) }, [data])
     return (
-        <KeyboardAvoidingView>
+        <KeyboardAvoidingView behavior="padding">
             <View style={styles.container}>
                 <View style={styles.searchBox}>
                     <TextInput
@@ -126,7 +125,7 @@ export default function MainUsers({navigation}) {
                                 <TouchableOpacity onPress={toggleBottomNavigationViewShare}>
                                     <Ionicons name={'share'} size={20} />
                                 </TouchableOpacity>
-                                <TouchableOpacity onPress={()=>Clipboard.setString('bd7acbea-c1b1-46c2-aed5-3ad53abb28ba')}>
+                                <TouchableOpacity onPress={()=>console.log('ok')}>
                                     <Ionicons name={'copy'} size={20} />
                                 </TouchableOpacity>
                             </View>:null}
