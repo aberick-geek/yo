@@ -11,7 +11,6 @@
     "@expo/webpack-config": "^0.17.0",
     "@fortawesome/free-solid-svg-icons": "^6.2.0",
     "@gorhom/bottom-sheet": "4",
-    "@react-native-clipboard/clipboard": "^1.11.1",
     "@react-native-community/datetimepicker": "6.2.0",
     "@react-native-community/masked-view": "0.1.10",
     "@react-native-firebase/auth": "^15.6.0",

@@ -86,12 +86,22 @@ export default function MainPromoteurEvent({ route }) {
           tabBarInactiveTintColor: Ability ? 'gray' : '#ecedee'
         })}
       >
-        <tab.Screen name="EditEvent" component={EditEvent} />
+        <tab.Screen name="EditEvent" component={EditEvent} 
+        options={{
+          Title: 'Editer',
+          tabBarLabel: 'Editer',
+        }}
+        initialParams={{ Ability: Ability }}
+        />
         <tab.Screen name="Statistiques"
         listeners={{
           tabPress: e => {
             if(!Ability) e.preventDefault();
           },
+        }}
+        options={{
+          Title: 'Statistiques',
+          tabBarLabel: 'Statistiques',
         }} 
         component={Statistiques} />
         <tab.Screen name="Scanner"
@@ -100,12 +110,20 @@ export default function MainPromoteurEvent({ route }) {
             if(!Ability) e.preventDefault();
           },
         }}
+        options={{
+          Title: 'Scanner',
+          tabBarLabel: 'Scanner',
+        }}
         component={Scanner} />
         <tab.Screen name="MainUsers"
         listeners={{
           tabPress: e => {
             if(!Ability) e.preventDefault();
           },
+        }}
+        options={{
+          Title: 'Commercials',
+          tabBarLabel: 'Commercials',
         }}
         component={MainUsers} />
       </tab.Navigator>

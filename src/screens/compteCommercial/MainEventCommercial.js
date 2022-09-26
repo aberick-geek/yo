@@ -86,12 +86,20 @@ export default function MainCommercialEvent({ route }) {
             if(!Ability) e.preventDefault();
           },
         }}
+        options={{
+          Title: 'Scanner',
+          tabBarLabel: 'Scanner',
+        }}
         component={Scanner} />
         <tab.Screen name="MainUsers"
         listeners={{
           tabPress: e => {
             if(!Ability) e.preventDefault();
           },
+        }}
+        options={{
+          Title: 'Visiteurs',
+          tabBarLabel: 'Visiteurs',
         }}
         component={MainUsers} />
       </tab.Navigator>

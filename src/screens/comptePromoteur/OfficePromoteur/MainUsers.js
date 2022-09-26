@@ -76,7 +76,7 @@ export default function MainUsers({navigation}) {
     };
     useEffect(() => { setDataFilter(data) }, [data])
     return (
-        <KeyboardAvoidingView>
+        <KeyboardAvoidingView behavior="padding">
             <View style={styles.container}>
                 <View style={styles.searchBox}>
                     <TextInput
