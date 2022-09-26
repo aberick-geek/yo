@@ -1,6 +1,6 @@
 import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native";
-import { View, Text, StyleSheet, ImageBackground, TouchableOpacity,  Alert, TextInput, Pressable } from "react-native";
+import { View, Text, StyleSheet, ImageBackground, TouchableOpacity,  Alert, TextInput, Pressable, Platform } from "react-native";
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import React, {useEffect, useContext, useState, } from 'react';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
@@ -83,7 +83,7 @@ import storage from '@firebase/storage';
 export default function OptionAccountPromoteur() {
     return(
         <SafeAreaView >
-            <ScrollView>
+            <ScrollView style={styles.scrollView}>
             
             <View style={styles.container}
             contentContainerStyle={styles.scrollView}>
@@ -160,20 +160,20 @@ export default function OptionAccountPromoteur() {
                     style={styles.textInput}
                 />
                 <PhoneInput
-            // ref={phoneInput}
-            // defaultValue={value}
-            defaultCode="DM"
-            layout="first"
-            onChangeText={(text) => {
-              setValue(text);
-            }}
-            onChangeFormattedText={(text) => {
-              setFormattedValue(text);
-            }}
-            withDarkTheme
-            withShadow
-            autoFocus
-          />
+                    // ref={phoneInput}
+                    // defaultValue={value}
+                    defaultCode="DM"
+                    layout="first"
+                    onChangeText={(text) => {
+                      setValue(text);
+                    }}
+                    onChangeFormattedText={(text) => {
+                      setFormattedValue(text);
+                    }}
+                    withDarkTheme
+                    withShadow
+                    autoFocus
+                />
                 </View>
                 <Separator />
                 <Button
@@ -195,12 +195,16 @@ export default function OptionAccountPromoteur() {
 
 
 const styles = StyleSheet.create({
+  scrollView:{
+    height: "100%",
+  },
     container: {
         flex: 1,
         // justifyContent: 'center',
         // alignItems: 'center',
         // backgroundColor: '#fff',
         padding: 20,
+       
     },
     Text: {
         fontSize: 30,

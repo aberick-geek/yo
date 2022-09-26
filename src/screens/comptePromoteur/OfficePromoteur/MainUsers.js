@@ -212,7 +212,8 @@ export default function MainUsers({navigation}) {
 }
 const styles = StyleSheet.create({
     container: {
-        height: Platform.OS === 'ios' ? '85%' : '96%',
+        height: Platform.OS === 'ios' ? '100%' : '96%',
+        backgroundColor: "white",
     },
     scrollContainer: {
         height: '100%'
@@ -229,13 +230,13 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end'
     },
     ListOfPoeple: {
-        height: '90%',
+        height: Platform.OS === 'ios' ? '86%' : '90%',
         backgroundColor: 'white'
     },
     bottombutton: {
-        height: Platform.OS === 'ios' ? '5%' : '5%',
+        height: Platform.OS === 'ios' ? '10%' : '5%',
         position: 'absolute',
-        bottom: Platform.OS === 'ios' ? 100 : 0,
+        bottom: Platform.OS === 'ios' ? 120 : 0,
         backgroundColor: 'white',
         paddingBottom: 1,
         width: '100%',

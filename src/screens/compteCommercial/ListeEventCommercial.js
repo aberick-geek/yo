@@ -51,6 +51,7 @@ export default function ListeEvent({ navigation }) {
     },
     headerTitle: '',
     headerRight: () => (
+      <View style={styles.headerRight}>
       <View style={styles.searchBox}>
         <TextInput
           style={styles.search}
@@ -59,6 +60,12 @@ export default function ListeEvent({ navigation }) {
           }}
           placeholder="rechercher..."
         />
+      </View>
+      <View> 
+        <TouchableOpacity style={{ width:30 }} onPress={()=> navigation.navigate('OptionAccountCommercial')}>
+            <Ionicons name={'cog'} color={'black'} style={{alignSelf: 'flex-end'}} size={22} />
+          </TouchableOpacity>
+      </View>
       </View>
     ),
   })
@@ -76,9 +83,7 @@ export default function ListeEvent({ navigation }) {
         </View>
         <View style={styles.bottomView}>
           <Bottombutton style={styles.bottombutton} subject={'évènement'} onPress={() => console.log('ok')} />
-          <TouchableOpacity onPress={()=> navigation.navigate('OptionAccountCommercial')}>
-            <Ionicons name={'list'} color={'black'} style={{alignSelf: 'flex-end'}} size={22} />
-          </TouchableOpacity> 
+           
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -114,7 +119,7 @@ const styles = StyleSheet.create({
     width: Platform.OS === 'ios' ? 210 : 170,
     paddingLeft: 10,
     backgroundColor: '#DADADA',
-    marginRight: 10,
+    marginRight: 0,
     borderRadius: 15
   },
   search: {
@@ -122,5 +127,10 @@ const styles = StyleSheet.create({
   },
   leftTitle: {
     marginHorizontal: Platform.OS === 'ios' ? 20 : 20,
-  }
+  },
+  headerRight: {
+    flexDirection: "row",
+    paddingRight: 7,
+  },
+
 })
