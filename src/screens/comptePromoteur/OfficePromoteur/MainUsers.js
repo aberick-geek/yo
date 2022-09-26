@@ -9,7 +9,6 @@ import { BottomSheet } from 'react-native-btr';
 import Button from "../../../components/Button";
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import { SocialIcon } from 'react-native-elements';
-import Clipboard from '@react-native-clipboard/clipboard';
 
 export default function MainUsers({navigation}) {
     const [searchFocus, setSearchFocus] = useState(false)
@@ -126,7 +125,7 @@ export default function MainUsers({navigation}) {
                                 <TouchableOpacity onPress={toggleBottomNavigationViewShare}>
                                     <Ionicons name={'share'} size={20} />
                                 </TouchableOpacity>
-                                <TouchableOpacity onPress={()=>Clipboard.setString('bd7acbea-c1b1-46c2-aed5-3ad53abb28ba')}>
+                                <TouchableOpacity onPress={()=>console.log('bd7acbea-c1b1-46c2-aed5-3ad53abb28ba')}>
                                     <Ionicons name={'copy'} size={20} />
                                 </TouchableOpacity>
                             </View>:null}
