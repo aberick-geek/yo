@@ -15,7 +15,7 @@ const entreprise = 'Nobisoft'
 
 export default function MainPromoteurEvent({ route }) {
   const IDEvent = route.params.ItemsId
-  const Name = route.params.Name
+  const IDPromoteur = route.params.Id
   const Ability = route.params.Ability
   const [isPicture, setIsPicture] = useState(false)
   const [profil, setProfil] = useState('')
@@ -57,6 +57,7 @@ export default function MainPromoteurEvent({ route }) {
     <Provider theme={theme}>
       <tab.Navigator
         initialRouteName="EditEvent"
+        
         screenOptions={({ route }) => ({
           tabBarIcon: ({ focused, color, size }) => {
             let iconName
@@ -83,7 +84,7 @@ export default function MainPromoteurEvent({ route }) {
           },
           headerShown: false,
           tabBarActiveTintColor: '#00A6DB',
-          tabBarInactiveTintColor: Ability ? 'gray' : '#ecedee'
+          tabBarInactiveTintColor: Ability ? 'gray' : '#ecedee',
         })}
       >
         <tab.Screen name="EditEvent" component={EditEvent} 
@@ -91,7 +92,11 @@ export default function MainPromoteurEvent({ route }) {
           Title: 'Editer',
           tabBarLabel: 'Editer',
         }}
-        initialParams={{ Ability: Ability }}
+        initialParams={{ 
+          Ability: Ability,
+          IdEvenement: IDEvent,
+          IdPromoteur: IDPromoteur
+        }}
         />
         <tab.Screen name="Statistiques"
         listeners={{
@@ -103,6 +108,11 @@ export default function MainPromoteurEvent({ route }) {
           Title: 'Statistiques',
           tabBarLabel: 'Statistiques',
         }} 
+        initialParams={{ 
+          Ability: Ability,
+          IdEvenement: IDEvent,
+          IdPromoteur: IDPromoteur
+        }}
         component={Statistiques} />
         <tab.Screen name="Scanner"
         listeners={{
@@ -114,6 +124,11 @@ export default function MainPromoteurEvent({ route }) {
           Title: 'Scanner',
           tabBarLabel: 'Scanner',
         }}
+        initialParams={{ 
+          Ability: Ability,
+          IdEvenement: IDEvent,
+          IdPromoteur: IDPromoteur
+        }}
         component={Scanner} />
         <tab.Screen name="MainUsers"
         listeners={{
@@ -124,6 +139,11 @@ export default function MainPromoteurEvent({ route }) {
         options={{
           Title: 'Commercials',
           tabBarLabel: 'Commercials',
+        }}
+        initialParams={{ 
+          Ability: Ability,
+          IdEvenement: IDEvent,
+          IdPromoteur: IDPromoteur
         }}
         component={MainUsers} />
       </tab.Navigator>

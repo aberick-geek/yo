@@ -5,7 +5,7 @@ import { theme } from '../core/theme'
 import { ListeEvent, MainEvent, OptionAccountPromoteur } from './comptePromoteur'
 const Stack = createStackNavigator()
 
-export default function MainPromoteur() {
+export default function MainPromoteur({id}) {
   return (
     <Provider theme={theme}>
       <Stack.Navigator
@@ -14,13 +14,14 @@ export default function MainPromoteur() {
           headerShown: true
         }}
       >
-        <Stack.Screen name="ListeEvent" component={ListeEvent} />
-        <Stack.Screen name="MainEvent" component={MainEvent} />
+        <Stack.Screen name="ListeEvent" component={ListeEvent} initialParams={{ Id: id }} />
+        <Stack.Screen name="MainEvent" component={MainEvent} initialParams={{ Id: id }}/>
         <Stack.Screen name="OptionAccountPromoteur" component={OptionAccountPromoteur} 
         options={{
           Title: 'parametres',
           headerTitle: 'parametres du compte'
-          }} />
+          }}
+          initialParams={{ Id: id }} />
       </Stack.Navigator>
     </Provider>
   )

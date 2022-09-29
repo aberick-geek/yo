@@ -4,6 +4,6 @@ import { useEffect } from 'react'
 export default function Dashboard({route}) {
 
   return (
-    <MainCommercial />
+    <MainCommercial id={route.params.id} />
   )
 }

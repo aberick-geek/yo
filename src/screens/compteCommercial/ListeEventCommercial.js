@@ -18,8 +18,9 @@ import Header from '../../components/Header'
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 
 
-export default function ListeEvent({ navigation }) {
-  useEffect(()=>console.log('hey commercial'),[])
+export default function ListeEvent({ navigation,route }) {
+  const IdCommercial = route.params.Id
+  useEffect(()=>console.log(IdCommercial),[])
   const [data, setData] = useState([
     {
       id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',

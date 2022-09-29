@@ -17,10 +17,8 @@ export default function ListObject({ Data, navigator, screen }) {
           <TouchableOpacity key={item.id} onPress={() => {
             navigator.navigate(screen, {
               ItemsId: item.id,
-              Name: item.name,
               Ability: true
             })
-            console.log(screen)
           }
           }>
             <View style={[styles.itemContainer, {
@@ -28,7 +26,7 @@ export default function ListObject({ Data, navigator, screen }) {
             }]}>
               <View style={styles.itemRender}>
                 <View>
-                  <Text style={styles.title}>{item.title}</Text>
+                  <Text style={styles.title}>{item.NomEvenement}</Text>
                 </View>
                 <View>
                   <Text style={styles.subtitle}>{item.subtitle}</Text>

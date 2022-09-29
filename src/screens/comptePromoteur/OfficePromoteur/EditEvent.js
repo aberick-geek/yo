@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { View, Text, StyleSheet, ScrollView, Platform, TouchableOpacity, FlatList, Dimensions } from "react-native"
 import Background from '../../../components/Background'
 import Header from '../../../components/Header'
@@ -10,7 +10,7 @@ import { imagePicker } from '../../../helpers/ImagePicker'
 import { Image } from 'react-native-elements';
 import Animated, {interpolate , useSharedValue, Extrapolate, useAnimatedStyle} from 'react-native-reanimated'
 import { validatorInput } from '../../../helpers/validatorInputEmpty'
-import { insert, update } from '../../../helpers/request'
+import { insert, selectSubDoc, update } from '../../../helpers/request'
 import { db } from '../../../config/firebase'
 
 const AnimatedFlatList = Animated.createAnimatedComponent(FlatList)
@@ -61,6 +61,8 @@ function Item({index, scrollx, lastIndex}){
 
 export default function EditEvent({route, navigation}) {
     const ability = route.params.Ability
+    const IdEvenement = route.params.IdEvenement
+    const IdPromoteur = route.params.IdPromoteur
     const [name, setName] = useState({ value: '', error: '' })
     const [nameEvent, setNameEvent] = useState({ value: '', error: '' })
     const [where, setWhere] = useState({ value: '', error: '' })
@@ -72,6 +74,21 @@ export default function EditEvent({route, navigation}) {
     const [isDatePickerVisibleDebut, setDatePickerVisibilityDebut] = useState(false)
     const [isDatePickerVisibleFin, setDatePickerVisibilityFin] = useState(false)
     const [scrollx, setScrollx]=useState(0)
+    useEffect(()=> {
+        if(ability){
+        selectSubDoc(db,'Promoteurs', "les modifications apportées ont été enregistré",IdPromoteur,'evenement',IdEvenement).then(
+            (result)=>{
+                setNameEvent({value: result.NomEvenement, error:''})
+                setName({value: result.NomPromoteur, error:''})
+                setWhere({value: result.Lieu, error:''})
+                setDescription({value: result.Description, error:''})
+                setDateDebutString({value: result.dateDebut, error:''})
+                setDateFinString({value: result.dateFin, error:''})
+                return result
+            }
+        ).catch((error)=>{console.log(error)})
+        }
+    },[])
 
     const DATA = [
         {
@@ -145,7 +162,7 @@ export default function EditEvent({route, navigation}) {
           return
         }else{
             if(!ability){
-                const IdEvenement = insert(db,{
+                insert(db,'Promoteurs', {
                     Date_Creation: new Date(),
                     NomEvenement: nameEvent.value,
                     NomPromoteur: name.value,
@@ -153,11 +170,10 @@ export default function EditEvent({route, navigation}) {
                     dateDebut: dateDebutString.value,
                     dateFin: dateFinString.value,
                     Description: description.value
-                },"l'évènement a bien été enregistré")
+                },"l'évènement a bien été enregistré",IdPromoteur,'evenement')
                 navigation.goBack()
-                console.log(IdEvenement)
             }else{
-                update(db,{
+                update(db,'Promoteurs', {
                     Date_Creation: new Date(),
                     NomEvenement: nameEvent.value,
                     NomPromoteur: name.value,
@@ -165,7 +181,7 @@ export default function EditEvent({route, navigation}) {
                     dateDebut: dateDebutString.value,
                     dateFin: dateFinString.value,
                     Description: description.value
-                },"les modification apporté ont été enregistré")
+                },"les modifications apportées ont été enregistré",IdPromoteur,'evenement',IdEvenement)
             }
         }
     }

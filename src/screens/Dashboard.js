@@ -1,9 +1,7 @@
 import MainPromoteur from './accountPromoteur'
-import { useEffect } from 'react'
 
-export default function Dashboard() {
-  useEffect(()=>console.log('hey promoteur office'),[])
+export default function Dashboard({route}) {
   return (
-    <MainPromoteur />
+    <MainPromoteur id={route.params.id} />
   )
 }

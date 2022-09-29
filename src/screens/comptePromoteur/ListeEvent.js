@@ -17,31 +17,39 @@ import Background from '../../components/Background'
 import Header from '../../components/Header'
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import { db } from '../../config/firebase'
-import { select } from '../../helpers/request'
+import { select, notification } from '../../helpers/request'
+import { list } from 'firebase/storage'
+import { addDoc, getDoc, getDocs, collection, doc, onSnapshot, updateDoc, query } from 'firebase/firestore'
 
 
-export default function ListeEvent({ navigation }) {
+
+export default function ListeEvent({  route, navigation }) {
+  const IdPromoteur = route.params.Id
+  const [data, setData] = useState([])
   useEffect(()=>{
-    console.log('hey Promoteur')
-    select(db,'Promoteurs')
+    console.log(IdPromoteur)
+    const list = []
+    select(db,'Promoteurs',IdPromoteur).then(async (result)=> result.forEach((elt, index)=> {
+        list.push(elt[0])
+        if(index === result.length - 1){
+          return setData(list)
+        }
+      }
+    ))
+    // const Collection = collection(db, 'Promoteurs');
+    // const subcollections = collection(Collection,'X2EBGQBfUZ0rh8iWoxVx', 'evenement')
+    // const q = query(subcollections)
+    // const event = onSnapshot(q, (querySnapshot) => {
+    //   //const result = querySnapshot.docs.map( (docRef) => [{id: docRef.id ,...docRef.data()}] )
+    //   //setData(result)
+    //   console.log('bonjour')
+    // },(error) => console.log(error))
   },[])
   
-  const [data, setData] = useState([
-    {
-      id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-      title: 'Festival des couloirs',
-      subtitle: "Créé il y'a 2 minutes",
-    },
-    {
-      id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-      title: 'Festival Fomaric',
-      subtitle: "Créé il y'a 2 minutes",
-    }
-  ])
   const [dataFilter, setDataFilter] = useState(data)
   const search = (text) => {
     setDataFilter(
-      data.filter((i) => i.title.toLowerCase().includes(text.toLowerCase()))
+      data.filter((i) => i.NomEvenement.toLowerCase().includes(text.toLowerCase()))
     )
   }
   useEffect(() => { setDataFilter(data) }, [data])
@@ -68,7 +76,7 @@ export default function ListeEvent({ navigation }) {
         />
       </View>
       <View> 
-        <TouchableOpacity style={{ width:30 }} onPress={()=> navigation.navigate('OptionAccountPromoteur')}>
+        <TouchableOpacity style={{ width:30, marginTop: Platform.OS === 'android' ? 10 : 5 }} onPress={()=> navigation.navigate('OptionAccountPromoteur')}>
             <Ionicons name={'cog'} color={'black'} style={{alignSelf: 'flex-end'}} size={22} />
           </TouchableOpacity>
       </View>

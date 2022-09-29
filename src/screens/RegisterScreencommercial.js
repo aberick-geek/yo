@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { View, StyleSheet, TouchableOpacity } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, Alert } from 'react-native'
 import { Text } from 'react-native-paper'
 import Background from '../components/Background'
 import Logo from '../components/Logo'
@@ -12,7 +12,7 @@ import { emailValidator } from '../helpers/emailValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
 import { nameValidator } from '../helpers/nameValidator'
 import {auth} from '../config/firebase';;
-import { collection, addDoc } from "firebase/firestore"; 
+import { collection, addDoc, query, where, getDocs } from "firebase/firestore"; 
 import { db } from '../config/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 
@@ -21,82 +21,145 @@ export default function RegisterScreen({ navigation }) {
   const [email, setEmail] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
 
-  const handleSignUp =() => {
+  const handleSignUp =async () => {
     const date = new Date()
-    // const socialnameError = socialnameValidator(socialname.value)
+    //const socialnameError = socialnameValidator(socialname.value)
     const nameError = nameValidator(name.value)
     const emailError = emailValidator(email.value)
     const passwordError = passwordValidator(password.value)
-    // const RCCMError = socialnameValidator(RCCM.value)
+    //const RCCMError = socialnameValidator(RCCM.value)
     if (emailError || passwordError) {
       setName({ ...name, error: nameError })
       setEmail({ ...email, error: emailError })
       setPassword({ ...password, error: passwordError })
-      // setsocialname({ ...socialname, error: socialnameError })
-      // setRCCM({ ...RCCM, error: RCCMError })
+      //setsocialname({ ...socialname, error: socialnameError })
+      //setRCCM({ ...RCCM, error: RCCMError })
       return
     }
-    addDoc(collection(db, "Commercial"), {
-      Date_Creation: date,
-      Email:email?.value,
-      ID:"",
-      Nom:name?.value,
-      // Nom_Entreprise:socialname?.value,
-      Password:password?.value,
-      // RCCM:RCCM?.value,
-    })
-    auth
+    const q = query(collection(db, "Promoteurs"), where("Email", "==", email.value), where("Password", "==", password.value));
+    const querySnapshot = await getDocs(q);
+    if(querySnapshot.size === 0 ) {
+      console.log('size')
+      auth
       createUserWithEmailAndPassword(auth, email.value, password.value)
-        .then(userCredentials => {
-          const user = userCredentials.user;
-          console.log(user.email);
-          console.log(userCredentials)
+        .then(async userCredentials => {
+          const IdCommercial = await addDoc(collection(db, "Commercial"), {
+            Date_Creation: date,
+            Email:email?.value,
+            Nom:name?.value,
+            //Nom_Entreprise:socialname?.value,
+            Password:password?.value,
+            //RCCM:RCCM?.value,
+          }).then(console.log('vous etes connecté'))
           navigation.reset({
-          index: 0,
-          routes: [{ name: 'DashboardCommercial' }],
+            index: 0,
+            routes: [{ name: 'DashboardCommercial', params: {id: IdCommercial.id} }],
           })
         })
-        // .catch(error => alert(error.message));
-        .catch(error => {
-          if (error.code === 'auth/email-already-in-use') {
-            console.log('');
-            Alert.alert("Cet utilisateur existe déja !", "Voulez vous vous connecter ?", [
-            {
-              text: 'Non',
-              onPress: () => console.log('Non Pressed'),
-              style: 'cancel',
-            },
-            { text: 'Oui', onPress: () => navigation.reset({
-              index: 0,
-              routes: [{ name: 'LoginScreen' }],
-            }) },
-          ]);}
+        .catch(async error => {
+          const IdPromoteur = await addDoc(collection(db, "Commercial"), {
+            Date_Creation: date,
+            Email:email?.value,
+            Nom:name?.value,
+            //Nom_Entreprise:socialname?.value,
+            Password:password?.value,
+            //RCCM:RCCM?.value,
+          }).then(console.log('vous etes connecté'))
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'DashboardCommercial', params: {id: IdPromoteur.id} }],
+          })
+        }
+        );
+    }else{
+      console.log('salut')
+      Alert.alert("Cet utilisateur existe déja !", "Voulez vous vous connecter ?", [
+        {
+          text: 'Non',
+          onPress: () => console.log('Non Pressed'),
+          style: 'cancel',
+        },
+        { text: 'Oui', onPress: () => navigation.reset({
+          index: 0,
+          routes: [{ name: 'LoginScreenCommercial' }],
+        }) },
+      ])
+    }
+    // const date = new Date()
+    // // const socialnameError = socialnameValidator(socialname.value)
+    // const nameError = nameValidator(name.value)
+    // const emailError = emailValidator(email.value)
+    // const passwordError = passwordValidator(password.value)
+    // // const RCCMError = socialnameValidator(RCCM.value)
+    // if (emailError || passwordError) {
+    //   setName({ ...name, error: nameError })
+    //   setEmail({ ...email, error: emailError })
+    //   setPassword({ ...password, error: passwordError })
+    //   // setsocialname({ ...socialname, error: socialnameError })
+    //   // setRCCM({ ...RCCM, error: RCCMError })
+    //   return
+    // }
+    // addDoc(collection(db, "Commercial"), {
+    //   Date_Creation: date,
+    //   Email:email?.value,
+    //   ID:"",
+    //   Nom:name?.value,
+    //   // Nom_Entreprise:socialname?.value,
+    //   Password:password?.value,
+    //   // RCCM:RCCM?.value,
+    // })
+    // auth
+    //   createUserWithEmailAndPassword(auth, email.value, password.value)
+    //     .then(userCredentials => {
+    //       const user = userCredentials.user;
+    //       console.log(user.email);
+    //       console.log(userCredentials)
+    //       navigation.reset({
+    //       index: 0,
+    //       routes: [{ name: 'DashboardCommercial' }],
+    //       })
+    //     })
+    //     // .catch(error => alert(error.message));
+    //     .catch(error => {
+    //       if (error.code === 'auth/email-already-in-use') {
+    //         console.log('');
+    //         Alert.alert("Cet utilisateur existe déja !", "Voulez vous vous connecter ?", [
+    //         {
+    //           text: 'Non',
+    //           onPress: () => console.log('Non Pressed'),
+    //           style: 'cancel',
+    //         },
+    //         { text: 'Oui', onPress: () => navigation.reset({
+    //           index: 0,
+    //           routes: [{ name: 'LoginScreen' }],
+    //         }) },
+    //       ]);}
       
-          if (error.code === '') {
-            console.log('');
-            Alert.alert("Mot de passe incorrect", "Veillez réssayer", [
-              {
-                text: 'Annuler',
-                onPress: () => console.log('Cancel Pressed'),
-                style: 'cancel',
-              },
-              { text: 'OK', onPress: () => console.log('OK Pressed') },
-            ]);
-          }
-          if (error.code === '') {
-            console.log('');
-            Alert.alert("Utilisateur introuvable", "Veillez vérifier vos informations", [
-              {
-                text: 'Annuler',
-                onPress: () => console.log('Cancel Pressed'),
-                style: 'cancel',
-              },
-              { text: 'OK', onPress: () => console.log('OK Pressed') },
-            ]);
-          }
+    //       if (error.code === '') {
+    //         console.log('');
+    //         Alert.alert("Mot de passe incorrect", "Veillez réssayer", [
+    //           {
+    //             text: 'Annuler',
+    //             onPress: () => console.log('Cancel Pressed'),
+    //             style: 'cancel',
+    //           },
+    //           { text: 'OK', onPress: () => console.log('OK Pressed') },
+    //         ]);
+    //       }
+    //       if (error.code === '') {
+    //         console.log('');
+    //         Alert.alert("Utilisateur introuvable", "Veillez vérifier vos informations", [
+    //           {
+    //             text: 'Annuler',
+    //             onPress: () => console.log('Cancel Pressed'),
+    //             style: 'cancel',
+    //           },
+    //           { text: 'OK', onPress: () => console.log('OK Pressed') },
+    //         ]);
+    //       }
       
-          console.error(error);
-        });
+    //       console.error(error);
+    //     });
     }
 
   return (

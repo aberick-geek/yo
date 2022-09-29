@@ -12,14 +12,15 @@ import { emailValidator } from '../helpers/emailValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import {auth} from '../config/firebase';;
-import { collection, addDoc } from "firebase/firestore"; 
+import { collection, addDoc,query ,getDocs, where } from "firebase/firestore"; 
 import { db } from '../config/firebase';
 
 export default function LoginScreencommercial({ navigation }) {
   const [email, setemail] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
 
-  const handleSignIn =() => {
+  const handleSignIn =async () => {
+
     const emailError = emailValidator(email.value)
     const passwordError = passwordValidator(password.value)
     if (emailError || passwordError) {
@@ -27,54 +28,98 @@ export default function LoginScreencommercial({ navigation }) {
       setPassword({ ...password, error: passwordError })
       return
     }
-    auth
-       signInWithEmailAndPassword(auth, email.value, password.value)
-      .then(userCredentials => {
-        const user = userCredentials.user;
-        console.log(user.email);
+    const q = query(collection(db, "Commercial"), where("Email", "==", email.value));
+    const querySnapshot = await getDocs(q);
+    if(querySnapshot.size === 0 ) {
+      Alert.alert("Vous n'avez pas de compte commercial", "vous avez la possibilité de vous inscrire", [
+        { text: "s'inscrire", onPress: () => navigation.replace('RegisterScreenCommercial') },
+        { text: "Ok", onPress: () => console.log('Ok pressed') },
+      ]);
+    }else{
+      const responce = querySnapshot.docs.filter((i)=> {
+        if(i.data().Password === password.value) 
+          {
+            console.log('ici')
+            return i
+          }
+          else
+          {
+            return null
+          }
+      })
+      if(!!responce[0]){
+  auth
+    signInWithEmailAndPassword(auth, email.value, password.value)
+      .finally(async () => {
         navigation.reset({
           index: 0,
-          routes: [{ name: 'DashboardCommercial' }],
-          })
+          routes: [{ name: 'DashboardCommercial', params: {id: responce[0].id} }],
+        })
       })
-      .catch(error => {
-        // console.log(error)
-        if (error.code === 'auth/wrong-password') {
-          console.log('');
-          Alert.alert("Mot de passe incorrect", "Veillez réessayer", [
-            {
-              text: 'Annuler',
-              onPress: () => console.log('Cancel Pressed'),
-              style: 'cancel',
-            },
-            { text: 'OK', onPress: () => console.log('OK Pressed') },
-          ]);
-        }
-        if (error.code === 'auth/too-many-requests') {
-          console.log('');
-          Alert.alert("Trop de tentative", "Votre compte a été temporairement bloqué", [
-            {
-              text: 'Annuler',
-              onPress: () => console.log('Cancel Pressed'),
-              style: 'cancel',
-            },
-            { text: 'OK', onPress: () => console.log('OK Pressed') },
-          ]);
-        }
-        if (error.code === 'auth/user-not-found') {
-          console.log('');
-          Alert.alert("Utilisateur introuvable", "Veillez vérifier vos informations", [
-            {
-              text: 'Annuler',
-              onPress: () => console.log('Cancel Pressed'),
-              style: 'cancel',
-            },
-            { text: 'OK', onPress: () => console.log('OK Pressed') },
-          ]);
-        }
+      }
+      else{
+        Alert.alert("Mot de passe incorrect", "Veillez réessayer", [
+          { text: 'Réesayer', onPress: () => console.log('retry') },
+        ]);
+      }
+    }
     
-        console.error(error);
-      });
+  
+    // const emailError = emailValidator(email.value)
+    // const passwordError = passwordValidator(password.value)
+    // if (emailError || passwordError) {
+    //   setemail({ ...email, error: emailError })
+    //   setPassword({ ...password, error: passwordError })
+    //   return
+    // }
+    // auth
+    //    signInWithEmailAndPassword(auth, email.value, password.value)
+    //   .then(userCredentials => {
+    //     const user = userCredentials.user;
+    //     console.log(user.email);
+    //     navigation.reset({
+    //       index: 0,
+    //       routes: [{ name: 'DashboardCommercial' }],
+    //       })
+    //   })
+    //   .catch(error => {
+    //     // console.log(error)
+    //     if (error.code === 'auth/wrong-password') {
+    //       console.log('');
+    //       Alert.alert("Mot de passe incorrect", "Veillez réessayer", [
+    //         {
+    //           text: 'Annuler',
+    //           onPress: () => console.log('Cancel Pressed'),
+    //           style: 'cancel',
+    //         },
+    //         { text: 'OK', onPress: () => console.log('OK Pressed') },
+    //       ]);
+    //     }
+    //     if (error.code === 'auth/too-many-requests') {
+    //       console.log('');
+    //       Alert.alert("Trop de tentative", "Votre compte a été temporairement bloqué", [
+    //         {
+    //           text: 'Annuler',
+    //           onPress: () => console.log('Cancel Pressed'),
+    //           style: 'cancel',
+    //         },
+    //         { text: 'OK', onPress: () => console.log('OK Pressed') },
+    //       ]);
+    //     }
+    //     if (error.code === 'auth/user-not-found') {
+    //       console.log('');
+    //       Alert.alert("Utilisateur introuvable", "Veillez vérifier vos informations", [
+    //         {
+    //           text: 'Annuler',
+    //           onPress: () => console.log('Cancel Pressed'),
+    //           style: 'cancel',
+    //         },
+    //         { text: 'OK', onPress: () => console.log('OK Pressed') },
+    //       ]);
+    //     }
+    
+    //     console.error(error);
+    //   });
   }
 
   return (

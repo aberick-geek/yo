@@ -9,12 +9,11 @@ import BackButton from '../components/BackButton'
 import { theme } from '../core/theme'
 import { emailValidator } from '../helpers/emailValidator'
 import { passwordValidator } from '../helpers/passwordValidator'
-import { repeatpasswordValidator } from '../helpers/repeatpasswordValidator'
 import { nameValidator } from '../helpers/nameValidator'
 import { socialnameValidator } from '../helpers/socialnameValidator'
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 import {auth} from '../config/firebase';
-import { collection, addDoc } from "firebase/firestore"; 
+import { collection, addDoc, getDocs, getDoc, where, query } from "firebase/firestore"; 
 import { db } from '../config/firebase';
 
 export default function RegisterScreen({ navigation }) {
@@ -24,7 +23,7 @@ export default function RegisterScreen({ navigation }) {
   const [email, setEmail] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
 
-  const handleSignUp =() => {
+  const handleSignUp = async () => {
     const date = new Date()
     const socialnameError = socialnameValidator(socialname.value)
     const nameError = nameValidator(name.value)
@@ -39,69 +38,57 @@ export default function RegisterScreen({ navigation }) {
       setRCCM({ ...RCCM, error: RCCMError })
       return
     }
-    const IdPromoteur = addDoc(collection(db, "Promoteurs"), {
-      Date_Creation: date,
-      Email:email?.value,
-      ID:"",
-      Nom:name?.value,
-      Nom_Entreprise:socialname?.value,
-      Password:password?.value,
-      RCCM:RCCM?.value,
-    })
-    auth
+    const q = query(collection(db, "Promoteurs"), where("Email", "==", email.value), where("Password", "==", password.value));
+    const querySnapshot = await getDocs(q);
+    if(querySnapshot.size === 0 ) {
+      console.log('size')
+      auth
       createUserWithEmailAndPassword(auth, email.value, password.value)
-        .then(userCredentials => {
-          const user = userCredentials.user;
-          console.log(user.email);
-          console.log(userCredentials)
+        .then(async userCredentials => {
+          const IdPromoteur = await addDoc(collection(db, "Promoteurs"), {
+            Date_Creation: date,
+            Email:email?.value,
+            Nom:name?.value,
+            Nom_Entreprise:socialname?.value,
+            Password:password?.value,
+            RCCM:RCCM?.value,
+          }).then(console.log('vous etes connecté'))
           navigation.reset({
-          index: 0,
-          routes: [{ name: 'Dashboard', params: IdPromoteur }],
+            index: 0,
+            routes: [{ name: 'Dashboard', params: {id: IdPromoteur.id} }],
           })
         })
-        // .catch(error => alert(error.message));
-        .catch(error => {
-          if (error.code === 'auth/email-already-in-use') {
-            console.log('');
-            Alert.alert("Cet utilisateur existe déja !", "Voulez vous vous connecter ?", [
-            {
-              text: 'Non',
-              onPress: () => console.log('Non Pressed'),
-              style: 'cancel',
-            },
-            { text: 'Oui', onPress: () => navigation.reset({
-              index: 0,
-              routes: [{ name: 'LoginScreen' }],
-            }) },
-          ]);}
-      
-          if (error.code === '') {
-            console.log('');
-            Alert.alert("Mot de passe incorrect", "Veillez réssayer", [
-              {
-                text: 'Annuler',
-                onPress: () => console.log('Cancel Pressed'),
-                style: 'cancel',
-              },
-              { text: 'OK', onPress: () => console.log('OK Pressed') },
-            ]);
-          }
-          if (error.code === '') {
-            console.log('');
-            Alert.alert("Utilisateur introuvable", "Veillez vérifier vos informations", [
-              {
-                text: 'Annuler',
-                onPress: () => console.log('Cancel Pressed'),
-                style: 'cancel',
-              },
-              { text: 'OK', onPress: () => console.log('OK Pressed') },
-            ]);
-          }
-      
-          console.error(error);
-        });
+        .catch(async error => {
+          const IdPromoteur = await addDoc(collection(db, "Promoteurs"), {
+            Date_Creation: date,
+            Email:email?.value,
+            Nom:name?.value,
+            Nom_Entreprise:socialname?.value,
+            Password:password?.value,
+            RCCM:RCCM?.value,
+          }).then(console.log('vous etes connecté'))
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'Dashboard', params: {id: IdPromoteur.id} }],
+          })
+        }
+        );
+    }else{
+      console.log('salut')
+      Alert.alert("Cet utilisateur existe déja !", "Voulez vous vous connecter ?", [
+        {
+          text: 'Non',
+          onPress: () => console.log('Non Pressed'),
+          style: 'cancel',
+        },
+        { text: 'Oui', onPress: () => navigation.reset({
+          index: 0,
+          routes: [{ name: 'LoginScreen' }],
+        }) },
+      ])
     }
-    
+  }
+ 
   return (
     <Background>
       <BackButton goBack={navigation.goBack}/>
