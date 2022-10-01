@@ -28,10 +28,10 @@ export default function ListPeople({ Data, navigator }) {
               </View>
               <View style={styles.itemRender}>
                 <View>
-                  <Text style={styles.title}>{item.title}</Text>
+                  <Text style={styles.title}>{item.Nom}</Text>
                 </View>
                 <View>
-                  <Text style={styles.subtitle}>{item.subtitle}</Text>
+                  <Text style={styles.subtitle}>{item.Date_Creation}</Text>
                 </View>
               </View>
             </View>

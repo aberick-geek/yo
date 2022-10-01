@@ -9,54 +9,39 @@ import { BottomSheet } from 'react-native-btr';
 import Button from "../../../components/Button";
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import { SocialIcon } from 'react-native-elements';
+import { emailValidator } from "../../../helpers/emailValidator";
+import { insertDoc, checkDoc, selectDoc } from "../../../helpers/request";
+import { db } from "../../../config/firebase";
+import Loading from "../../../components/loading";
 
-export default function MainUsers({navigation}) {
+export default function MainUsers({navigation, route}) {
+    useEffect(()=>{
+        const list = []
+        checkDoc(db,'Tokens','status','accept').then((result)=>{
+            result.forEach((token, index)=>{
+                selectDoc(db, 'Commercial', token.data().IdCommercial).then((result)=>{
+                    if(!!result){
+                        list.push(result)
+                    }else{
+                        console.log(result,'sa ne marche pas')
+                    }
+                })
+            })
+        })
+    })
+    useEffect(() => { setDataFilter(data) }, [data])
+    const IdEvenement = route.params.IdEvenement
+    const IdPromoteur = route.params.IdPromoteur
     const [searchFocus, setSearchFocus] = useState(false)
-    const [data, setData] = useState([
-        {
-          id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-          title: 'Festival des couloirs',
-          subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-          id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-          title: 'Festival Fomaric',
-          subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-          id: 'bd7acbea-c1b7-46c2-aed5-3ad53abb28ba',
-          title: 'Festival des couloirs',
-          subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-          id: '3ac68afc-c675-48d3-a4f8-fbd91aa97f63',
-          title: 'Festival Fomaric',
-          subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-            id: 'bd7albea-c1b1-46c2-aed5-3ad53abb28ba',
-            title: 'Festival des couloirs',
-            subtitle: "Créé il y'a 2 minutes",
-          },
-          {
-            id: '3ac687fc-c605-48d3-a4f8-fbd91aa97f63',
-            title: 'Festival Fomaric',
-            subtitle: "Créé il y'a 2 minutes",
-          },
-          {
-            id: 'bd7acpea-c1b1-46c2-aed5-3ad53abb28ba',
-            title: 'Festival des couloirs',
-            subtitle: "Créé il y'a 2 minutes",
-          },
-          {
-            id: '2ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-            title: 'Festival Fomaric',
-            subtitle: "Créé il y'a 2 minutes",
-          }
-      ])
+    const [data, setData] = useState([])
     const [dataFilter, setDataFilter] = useState(data)
     const [visible, setVisible] = useState(false);
     const [visibleShare, setVisibleShare] = useState(false);
+    const [link, setLink] = useState(false);
+    const [linkLoading, setLinkLoading] = useState(false);
+    const [tokenId, setTokenId] = useState('');
+    const [refresh, setRefresh] = useState(true);
+    const [emailCommercial, setEmailCommercial] = useState({ value: '', error: '' });
     const navigateur = useNavigation()
     navigateur.setOptions({
         tabBarBadge: data.length 
@@ -69,14 +54,51 @@ export default function MainUsers({navigation}) {
     const toggleBottomNavigationView = () => {
         //Toggling the visibility state of the bottom sheet
         setVisible(!visible);
+        setLink(false)
+        setEmailCommercial({value:'', error:''})
     };
     const toggleBottomNavigationViewShare = () => {
         //Toggling the visibility state of the bottom sheet
         setVisibleShare(!visibleShare);
     };
-    useEffect(() => { setDataFilter(data) }, [data])
+    const createLink = () => {
+        setLinkLoading(false)
+        const emailError = emailValidator(emailCommercial.value)
+        if(emailError){
+            setEmailCommercial({ ...emailCommercial, error: emailError })
+        }else{
+            const commercialCheck = false
+            checkDoc(db,'Tokens','emailCommercial',emailCommercial.value).then((result)=>
+            {
+                if(result.size == 0) {
+                    let data = {
+                        emailCommercial: emailCommercial.value,
+                        IdPromotteur: IdPromoteur,
+                        IdEvenement: IdEvenement,
+                        status: 'wait',
+                        valide: true,
+                        date: new Date().toUTCString()
+                    }
+                    setLink(true)
+                    insertDoc(db,'Tokens',data,'lien généré avec success').then((result)=> {
+                        setTokenId(result)
+                        setLinkLoading(true)
+                    })
+                } else if(result.size == 1){
+                    result.forEach((elt)=> {
+                        setLink(true)
+                        setTokenId(elt.id)
+                        setLinkLoading(true)
+                    })
+                } else {
+                    Alert.alert('une erreur est survenue lors de la creation du lien pour ce commercial','veuillez reprendre le procesus')
+                }
+            }
+            )
+        }
+    }
     return (
-        <KeyboardAvoidingView behavior="padding">
+        <KeyboardAvoidingView style={{backgroundColor: 'white'}}>
             <View style={styles.container}>
                 <View style={styles.searchBox}>
                     <TextInput
@@ -89,14 +111,21 @@ export default function MainUsers({navigation}) {
                     onBlur = {()=>setSearchFocus(!searchFocus)}
                     placeholder="rechercher..."
                     />
+                    <TouchableOpacity style={ styles.refresh } onPress={()=>setRefresh(true)}>
+                        <Ionicons name={'redo'} size={22} />
+                    </TouchableOpacity>
                 </View>
                 <View style={styles.ListOfPoeple}>
+                {refresh?
+                (
                     <ScrollView style={styles.scrollContainer}>
                     {dataFilter.length===0 ? 
                         <ListEmpty subject="commercial" addSubject /> : <ListPeople Data={dataFilter} navigator={navigation} />}
-                    </ScrollView>
+                    </ScrollView>):
+                <Loading />
+                }
                 </View>
-                <View style={styles.bottomView}>
+                    <View style={styles.bottomView}>
                     <Bottombutton style={styles.bottombutton} subject={'commercial'} onPress={toggleBottomNavigationView} />
                 </View>
                 <BottomSheet
@@ -115,21 +144,45 @@ export default function MainUsers({navigation}) {
                             <TextInput
                                 label="Numero du commercial"
                                 style={styles.inputText}
-                                keyboardType={'numeric'}
-                                maxLength={9}
                                 blurOnSubmit={true}
+                                value = {emailCommercial.value}
+                                error={!!emailCommercial.error}
+                                errorText={emailCommercial.error}
+                                autoCapitalize="none"
+                                autoCompleteType="email"
+                                textContentType="emailAddress"
+                                keyboardType="email-address"
+                                onChangeText={(text) => setEmailCommercial({ value: text, error: '' })}
                             />
-                            {true ? 
-                            <View style={styles.commercialNumber}>
-                                <Text>bd7acbea-c1b1-46c2-aed5-3ad53abb28ba</Text>
-                                <TouchableOpacity onPress={toggleBottomNavigationViewShare}>
-                                    <Ionicons name={'share'} size={20} />
-                                </TouchableOpacity>
-                                <TouchableOpacity onPress={()=>console.log('bd7acbea-c1b1-46c2-aed5-3ad53abb28ba')}>
-                                    <Ionicons name={'copy'} size={20} />
-                                </TouchableOpacity>
-                            </View>:null}
-                            <Button mode="contained" onPress={() => { console.log('ok'); }}>
+                            {link ? 
+                                (
+                                linkLoading ?
+                                    (
+                                    <View style={{width: '100%'}}>
+                                        <View style={styles.commercialNumber}>
+                                            <Text>yo://https:{tokenId}</Text>
+                                            <View style={{flexDirection: 'row', width: 50, justifyContent: 'space-between'}}>
+                                                <TouchableOpacity onPress={toggleBottomNavigationViewShare}>
+                                                    <Ionicons name={'share'} color={'#00A6DB'} size={20} />
+                                                </TouchableOpacity>
+                                                <TouchableOpacity onPress={()=>console.log('bd7acbea-c1b1-46c2-aed5-3ad53abb28ba')}>
+                                                    <Ionicons name={'copy'} color={'#8ddbd0'} size={20} />
+                                                </TouchableOpacity>
+                                            </View>
+                                        </View>
+                                        <View style={styles.commercialNumberInformation}>
+                                            <Ionicons name={'exclamation'} size={20} />
+                                            <View style={{paddingVertical:2,paddingHorizontal: 10,width:'100%'}}>
+                                                <Text> Le commercial n'aura access a l'évènement que lorsqu'il entrera ce code au moment où il voudra ajouter un évènementa sa liste</Text>
+                                            </View>
+                                        </View>
+                                    </View>):
+                                    <View style={styles.linkLoading}>
+                                        <Loading />
+                                    </View>
+                                    ):
+                            null}
+                            <Button mode="contained" onPress={() => { createLink() }}>
                                 Creer
                             </Button>
                         </View>
@@ -220,14 +273,21 @@ const styles = StyleSheet.create({
     },
     searchBox: {
         paddingHorizontal: 10,
-        marginRight: 10,
         backgroundColor: 'white',
-        width: '100%'
+        width: '100%',
+        flexDirection: 'row',
+        justifyContent: 'space-evenly',
+        alignItems: 'center',
+        marginHorizontal:5,
     },
     search: {
     height: Platform.OS === 'ios' ? 30 : 35,
-    width: '100%',
-    alignSelf: 'flex-end'
+    width: '90%',
+    alignSelf: 'flex-start',
+    },
+    refresh : {
+        position: 'absolute',
+        right: 16
     },
     ListOfPoeple: {
         height: Platform.OS === 'ios' ? '86%' : '90%',
@@ -250,7 +310,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'white'
     },
     bottomCreateCommercial: {
-        height: '40%',
+        height: '45%',
         backgroundColor: 'white',
         borderTopRightRadius: 10,
         borderTopLeftRadius: 10,
@@ -281,11 +341,20 @@ const styles = StyleSheet.create({
         height: 40
     },
     commercialNumber: {
-        marginVertical: 10,
+        marginVertical: 2,
         width: '100%',
         paddingHorizontal: 10,
         flexDirection: 'row',
         justifyContent: 'space-between'
+    },
+    commercialNumberInformation: {
+        marginVertical: 2,
+        width: '100%',
+        paddingHorizontal: 10,
+        paddingVertical: 0,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
     },
       bottomNavigationView: {
         backgroundColor: '#fff',
@@ -296,4 +365,7 @@ const styles = StyleSheet.create({
         borderTopRightRadius: 10,
         borderTopLeftRadius: 10,
     },
+    linkLoading: {
+        height: 60
+    }
 })

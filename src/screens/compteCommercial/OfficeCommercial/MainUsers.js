@@ -9,6 +9,7 @@ import { BottomSheet } from 'react-native-btr';
 import Button from "../../../components/Button";
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import { SocialIcon } from 'react-native-elements';
+import { phoneValidator } from "../../../helpers/phoneValidator";
 
 export default function MainUsers({navigation}) {
     const [searchFocus, setSearchFocus] = useState(false)
@@ -57,6 +58,7 @@ export default function MainUsers({navigation}) {
     const [dataFilter, setDataFilter] = useState(data)
     const [visible, setVisible] = useState(false);
     const [visibleShare, setVisibleShare] = useState(false);
+    const [telCommercial, setTelCommercial] = useState({ value: '', error: '' });
     const navigateur = useNavigation()
     navigateur.setOptions({
         tabBarBadge: data.length 
@@ -74,6 +76,12 @@ export default function MainUsers({navigation}) {
         //Toggling the visibility state of the bottom sheet
         setVisibleShare(!visibleShare);
     };
+    const createLink = () => {
+        const phoneError = phoneValidator(telCommercial.value)
+        if(phoneError){
+            setTelCommercial({ ...telCommercial, error: phoneError })
+        }
+    }
     useEffect(() => { setDataFilter(data) }, [data])
     return (
         <KeyboardAvoidingView>
@@ -118,6 +126,10 @@ export default function MainUsers({navigation}) {
                                 keyboardType={'numeric'}
                                 maxLength={9}
                                 blurOnSubmit={true}
+                                value = {telCommercial.value}
+                                error={!!telCommercial.error}
+                                errorText={telCommercial.error}
+                                onChangeText={(text) => setTelCommercial({ value: text, error: '' })}
                             />
                             {true ? 
                             <View style={styles.commercialNumber}>
@@ -129,7 +141,7 @@ export default function MainUsers({navigation}) {
                                     <Ionicons name={'copy'} size={20} />
                                 </TouchableOpacity>
                             </View>:null}
-                            <Button mode="contained" onPress={() => { console.log('ok'); }}>
+                            <Button mode="contained" onPress={() => { createLink() }}>
                                 Creer
                             </Button>
                         </View>

@@ -39,7 +39,6 @@ export default function LoginScreencommercial({ navigation }) {
       const responce = querySnapshot.docs.filter((i)=> {
         if(i.data().Password === password.value) 
           {
-            console.log('ici')
             return i
           }
           else
@@ -64,62 +63,6 @@ export default function LoginScreencommercial({ navigation }) {
       }
     }
     
-  
-    // const emailError = emailValidator(email.value)
-    // const passwordError = passwordValidator(password.value)
-    // if (emailError || passwordError) {
-    //   setemail({ ...email, error: emailError })
-    //   setPassword({ ...password, error: passwordError })
-    //   return
-    // }
-    // auth
-    //    signInWithEmailAndPassword(auth, email.value, password.value)
-    //   .then(userCredentials => {
-    //     const user = userCredentials.user;
-    //     console.log(user.email);
-    //     navigation.reset({
-    //       index: 0,
-    //       routes: [{ name: 'DashboardCommercial' }],
-    //       })
-    //   })
-    //   .catch(error => {
-    //     // console.log(error)
-    //     if (error.code === 'auth/wrong-password') {
-    //       console.log('');
-    //       Alert.alert("Mot de passe incorrect", "Veillez réessayer", [
-    //         {
-    //           text: 'Annuler',
-    //           onPress: () => console.log('Cancel Pressed'),
-    //           style: 'cancel',
-    //         },
-    //         { text: 'OK', onPress: () => console.log('OK Pressed') },
-    //       ]);
-    //     }
-    //     if (error.code === 'auth/too-many-requests') {
-    //       console.log('');
-    //       Alert.alert("Trop de tentative", "Votre compte a été temporairement bloqué", [
-    //         {
-    //           text: 'Annuler',
-    //           onPress: () => console.log('Cancel Pressed'),
-    //           style: 'cancel',
-    //         },
-    //         { text: 'OK', onPress: () => console.log('OK Pressed') },
-    //       ]);
-    //     }
-    //     if (error.code === 'auth/user-not-found') {
-    //       console.log('');
-    //       Alert.alert("Utilisateur introuvable", "Veillez vérifier vos informations", [
-    //         {
-    //           text: 'Annuler',
-    //           onPress: () => console.log('Cancel Pressed'),
-    //           style: 'cancel',
-    //         },
-    //         { text: 'OK', onPress: () => console.log('OK Pressed') },
-    //       ]);
-    //     }
-    
-    //     console.error(error);
-    //   });
   }
 
   return (
@@ -161,7 +104,7 @@ export default function LoginScreencommercial({ navigation }) {
       <View style={styles.row}>
         <Text>Vous n'avez pas encore de compte ?</Text>
         <TouchableOpacity onPress={() => navigation.replace('RegisterScreencommercial')}>
-          <Text style={styles.link}>Inscription</Text>
+          <Text style={styles.link}> Inscription</Text>
         </TouchableOpacity>
       </View>
     </Background>

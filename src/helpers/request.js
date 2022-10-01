@@ -1,38 +1,5 @@
-import { addDoc, getDoc, getDocs, collection, doc, onSnapshot, updateDoc, query } from 'firebase/firestore'
+import { addDoc, getDoc, getDocs, collection, doc, onSnapshot, where, updateDoc, query } from 'firebase/firestore'
 import { Alert } from 'react-native';
-
-class City {
-    constructor (Date_Creation, Description, Lieu, dateFin, dateDebut,NomEvenement,NomPromoteur ) {
-        this.Date_Creation = Date_Creation,
-        this.Description = Description;
-        this.Lieu = Lieu;
-        this.dateFin = dateFin;
-        this.dateDebut = dateDebut;
-        this.NomEvenement = NomEvenement;
-        this.NomPromoteur = NomPromoteur;
-    }
-    toString() {
-        return this.Date_Creation + ', ' + this.Lieu + ', ' + this.Description + ', ' + this.dateDebut + ', ' + this.dateFin + ', ' + this.NomPromoteur + ', ' + this.NomEvenement;
-    }
-}
-
-const eventConverter = {
-    toFirestore: (event) => {
-        return {
-            Date_Creation: event.Date_Creation,
-            Description: event.Description,
-            Lieu: event.Lieu,
-            dateFin: event.dateFin,
-            dateDebut: event.dateDebut,
-            NomEvenement: event.NomEvenement,
-            NomPromoteur: event.NomPromoteur,
-            };
-    },
-    fromFirestore: (snapshot, options) => {
-        const data = snapshot.data(options);
-        return new City(data.Date_Creation, data.Description, data.Lieu, data.dateFin, data.dateDebut,data.NomEvenement,data.NomPromoteur);
-    }
-}
 
 export async function insertSubDoc(db, Collection, data,MsgWin, IdDoc,subCollection){
     const promoteur = collection(db, Collection);
@@ -46,7 +13,7 @@ export async function insertSubDoc(db, Collection, data,MsgWin, IdDoc,subCollect
         return e
     }
 }
-export async function update(db, Collection, data,MsgWin, IdDoc,subCollection, IdSubDoc){
+export async function updateSubDoc(db, Collection, data,MsgWin, IdDoc,subCollection, IdSubDoc){
     const promoteur = collection(db, Collection );
     const subCollectionRef = collection(promoteur,IdDoc, subCollection)
     const EventRef = doc(subCollectionRef,IdSubDoc)
@@ -57,23 +24,40 @@ export async function selectSubDoc(db, Collection, MsgWin, IdDoc,subCollection, 
     const subCollectionRef = collection(promoteur,IdDoc, subCollection)
     const EventRef = doc(subCollectionRef,IdSubDoc)
     const Doc = await getDoc(EventRef)
+    console.log(MsgWin)
     return Doc.data()
 }
-    export async function select(db,col,Id){
+    export async function selectSubCol(db,col,Id,subCol){
     const Collection = collection(db, col);
-    const subcollections = collection(Collection,Id, 'evenement').withConverter(eventConverter)
+    const subcollections = collection(Collection,Id, subCol)
     const q = query(subcollections)
     const querySnapshot = await getDocs(q);
     const result = querySnapshot.docs.map( (docRef) => [{id: docRef.id ,...docRef.data()}] )
     return result
 }
 
-export async function notification(db, col){
+export async function insertDoc(db, col, data, MsgWin){
     const Collection = collection(db, col);
-    const subcollections = collection(Collection,'X2EBGQBfUZ0rh8iWoxVx', 'evenement').withConverter(eventConverter)
-    const q = query(subcollections)
+    try {
+        const docRef = await addDoc(Collection, data).then(console.log(MsgWin)).catch(e=>Alert.alert(e))
+        console.log("Document written with ID: ", docRef.id);
+        return docRef.id
+    } catch (e) {
+        console.error("Erreur lors de l'ajout du document: ", e);
+        return e
+    }
+}
+export async function checkDoc(db, col, argument, value){
+    const q = query(collection(db, col), where(argument, "==", value));
     const querySnapshot = await getDocs(q);
-    const result = querySnapshot.docs.map( (docRef) => [{id: docRef.id ,...docRef.data()}] )
-    const event = onSnapshot(q, (querySnapshot) => querySnapshot ,(error) => console.log(error))
-    return result
+    return querySnapshot
+}
+export async function selectDoc(db,col,ID){
+    const docRef = doc(db,col,ID);
+    const docSnap = await getDoc(docRef);
+    if (docSnap.exists()) {
+        return {id: docSnap.id ,...docSnap.data()}
+    } else {
+        return null
+    }
 }

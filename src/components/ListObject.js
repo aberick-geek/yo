@@ -29,7 +29,7 @@ export default function ListObject({ Data, navigator, screen }) {
                   <Text style={styles.title}>{item.NomEvenement}</Text>
                 </View>
                 <View>
-                  <Text style={styles.subtitle}>{item.subtitle}</Text>
+                  <Text style={styles.subtitle}>créé {item.Date_Creation}</Text>
                 </View>
               </View>
               <View style={styles.ChevronIcon}>

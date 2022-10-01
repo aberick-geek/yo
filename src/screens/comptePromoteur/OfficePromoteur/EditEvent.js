@@ -10,8 +10,9 @@ import { imagePicker } from '../../../helpers/ImagePicker'
 import { Image } from 'react-native-elements';
 import Animated, {interpolate , useSharedValue, Extrapolate, useAnimatedStyle} from 'react-native-reanimated'
 import { validatorInput } from '../../../helpers/validatorInputEmpty'
-import { insert, selectSubDoc, update } from '../../../helpers/request'
+import { insertSubDoc, selectSubDoc, updateSubDoc } from '../../../helpers/request'
 import { db } from '../../../config/firebase'
+import Loading from '../../../components/loading'
 
 const AnimatedFlatList = Animated.createAnimatedComponent(FlatList)
 const SRC_WIDTH = Dimensions.get('window').width
@@ -44,7 +45,7 @@ function Item({index, scrollx, lastIndex}){
     
     return(
         <Animated.View style={[styles.Item, cardStyle, {
-            marginLeft: index== 0? SIDECARD_LENGTH : SPACING,
+            marginLeft: index== 0 ? SIDECARD_LENGTH : SPACING,
             marginRight: index== lastIndex? SIDECARD_LENGTH : SPACING,
         }]}>
             <Image 
@@ -60,6 +61,7 @@ function Item({index, scrollx, lastIndex}){
 }
 
 export default function EditEvent({route, navigation}) {
+    const [loading, setLoading] = useState(true)
     const ability = route.params.Ability
     const IdEvenement = route.params.IdEvenement
     const IdPromoteur = route.params.IdPromoteur
@@ -76,7 +78,7 @@ export default function EditEvent({route, navigation}) {
     const [scrollx, setScrollx]=useState(0)
     useEffect(()=> {
         if(ability){
-        selectSubDoc(db,'Promoteurs', "les modifications apportées ont été enregistré",IdPromoteur,'evenement',IdEvenement).then(
+        selectSubDoc(db,'Promoteurs', "l'évènement a bien été chargé",IdPromoteur,'evenement',IdEvenement).then(
             (result)=>{
                 setNameEvent({value: result.NomEvenement, error:''})
                 setName({value: result.NomPromoteur, error:''})
@@ -84,9 +86,12 @@ export default function EditEvent({route, navigation}) {
                 setDescription({value: result.Description, error:''})
                 setDateDebutString({value: result.dateDebut, error:''})
                 setDateFinString({value: result.dateFin, error:''})
+                setLoading(false)
                 return result
             }
         ).catch((error)=>{console.log(error)})
+        }else{
+            setLoading(false)
         }
     },[])
 
@@ -162,8 +167,8 @@ export default function EditEvent({route, navigation}) {
           return
         }else{
             if(!ability){
-                insert(db,'Promoteurs', {
-                    Date_Creation: new Date(),
+                insertSubDoc(db,'Promoteurs', {
+                    Date_Creation: new Date().toUTCString(),
                     NomEvenement: nameEvent.value,
                     NomPromoteur: name.value,
                     Lieu: where.value,
@@ -173,8 +178,8 @@ export default function EditEvent({route, navigation}) {
                 },"l'évènement a bien été enregistré",IdPromoteur,'evenement')
                 navigation.goBack()
             }else{
-                update(db,'Promoteurs', {
-                    Date_Creation: new Date(),
+                updateSubDoc(db,'Promoteurs', {
+                    Date_Creation: new Date().toUTCString(),
                     NomEvenement: nameEvent.value,
                     NomPromoteur: name.value,
                     Lieu: where.value,
@@ -188,6 +193,7 @@ export default function EditEvent({route, navigation}) {
 
     return (
         <Background>
+            {!loading ?
             <ScrollView
             showsVerticalScrollIndicator={false}
             style={styles.Scrollcontainer}>
@@ -307,7 +313,9 @@ export default function EditEvent({route, navigation}) {
                         Publier
                     </Button>
                 </View>
-            </ScrollView>
+            </ScrollView>:
+            <Loading />
+            }
         </Background>
     )
 }

@@ -30,7 +30,7 @@ export default function RegisterScreen({ navigation }) {
     const emailError = emailValidator(email.value)
     const passwordError = passwordValidator(password.value)
     const RCCMError = socialnameValidator(RCCM.value)
-    if (emailError || passwordError) {
+    if (emailError || passwordError || RCCMError || nameError) {
       setName({ ...name, error: nameError })
       setEmail({ ...email, error: emailError })
       setPassword({ ...password, error: passwordError })
@@ -38,13 +38,13 @@ export default function RegisterScreen({ navigation }) {
       setRCCM({ ...RCCM, error: RCCMError })
       return
     }
-    const q = query(collection(db, "Promoteurs"), where("Email", "==", email.value), where("Password", "==", password.value));
+    const q = query(collection(db, "Promoteurs"), where("Email", "==", email.value));
     const querySnapshot = await getDocs(q);
     if(querySnapshot.size === 0 ) {
       console.log('size')
       auth
       createUserWithEmailAndPassword(auth, email.value, password.value)
-        .then(async userCredentials => {
+        .finally(async userCredentials => {
           const IdPromoteur = await addDoc(collection(db, "Promoteurs"), {
             Date_Creation: date,
             Email:email?.value,
@@ -56,23 +56,8 @@ export default function RegisterScreen({ navigation }) {
           navigation.reset({
             index: 0,
             routes: [{ name: 'Dashboard', params: {id: IdPromoteur.id} }],
-          })
+          }).catch((error) => Alert.alert(error))
         })
-        .catch(async error => {
-          const IdPromoteur = await addDoc(collection(db, "Promoteurs"), {
-            Date_Creation: date,
-            Email:email?.value,
-            Nom:name?.value,
-            Nom_Entreprise:socialname?.value,
-            Password:password?.value,
-            RCCM:RCCM?.value,
-          }).then(console.log('vous etes connecté'))
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'Dashboard', params: {id: IdPromoteur.id} }],
-          })
-        }
-        );
     }else{
       console.log('salut')
       Alert.alert("Cet utilisateur existe déja !", "Voulez vous vous connecter ?", [
@@ -154,7 +139,7 @@ export default function RegisterScreen({ navigation }) {
         <View style={styles.row}>
           <Text>Vous avez déjà un compte ?</Text>
         <TouchableOpacity onPress={() => navigation.replace('LoginScreen')}>
-          <Text style={styles.link}>Connexion</Text>
+          <Text style={styles.link}> Connexion</Text>
         </TouchableOpacity>
         </View>
     </Background>

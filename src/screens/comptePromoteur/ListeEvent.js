@@ -8,43 +8,38 @@ import {
   TextInput,
   TouchableOpacity,
   Platform,
-  KeyboardAvoidingView
+  KeyboardAvoidingView,
+  ActivityIndicator
 } from 'react-native'
 import ListEmpty from '../../components/ListEmpty'
 import ListObject from '../../components/ListObject'
 import Bottombutton from '../../components/Bottombutton'
-import Background from '../../components/Background'
 import Header from '../../components/Header'
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import { db } from '../../config/firebase'
-import { select, notification } from '../../helpers/request'
-import { list } from 'firebase/storage'
-import { addDoc, getDoc, getDocs, collection, doc, onSnapshot, updateDoc, query } from 'firebase/firestore'
-
+import { selectSubCol } from '../../helpers/request'
+import { useIsFocused } from '@react-navigation/native';
+import Loading from '../../components/loading'
 
 
 export default function ListeEvent({  route, navigation }) {
+  const isFocused = useIsFocused();
   const IdPromoteur = route.params.Id
   const [data, setData] = useState([])
+  const [loading, setLoading] = useState(true)
   useEffect(()=>{
-    console.log(IdPromoteur)
     const list = []
-    select(db,'Promoteurs',IdPromoteur).then(async (result)=> result.forEach((elt, index)=> {
+    selectSubCol(db,'Promoteurs',IdPromoteur,"evenement").then(async (result)=> {
+    result.forEach((elt, index)=> {
         list.push(elt[0])
         if(index === result.length - 1){
           return setData(list)
         }
       }
-    ))
-    // const Collection = collection(db, 'Promoteurs');
-    // const subcollections = collection(Collection,'X2EBGQBfUZ0rh8iWoxVx', 'evenement')
-    // const q = query(subcollections)
-    // const event = onSnapshot(q, (querySnapshot) => {
-    //   //const result = querySnapshot.docs.map( (docRef) => [{id: docRef.id ,...docRef.data()}] )
-    //   //setData(result)
-    //   console.log('bonjour')
-    // },(error) => console.log(error))
-  },[])
+    )
+    setLoading(false)
+  })
+  },[isFocused])
   
   const [dataFilter, setDataFilter] = useState(data)
   const search = (text) => {
@@ -76,7 +71,7 @@ export default function ListeEvent({  route, navigation }) {
         />
       </View>
       <View> 
-        <TouchableOpacity style={{ width:30, marginTop: Platform.OS === 'android' ? 10 : 5 }} onPress={()=> navigation.navigate('OptionAccountPromoteur')}>
+        <TouchableOpacity style={{ width:30, marginTop: Platform.OS === 'android' ? 5 : 5 }} onPress={()=> navigation.navigate('OptionAccountPromoteur')}>
             <Ionicons name={'cog'} color={'black'} style={{alignSelf: 'flex-end'}} size={22} />
           </TouchableOpacity>
       </View>
@@ -86,6 +81,7 @@ export default function ListeEvent({  route, navigation }) {
 
   return (
     <KeyboardAvoidingView>
+      {!loading ?
       <View style={styles.ScrollView}>
         <View style={styles.render}>
           <View style={styles.renderList}>
@@ -99,7 +95,9 @@ export default function ListeEvent({  route, navigation }) {
           <Bottombutton style={styles.bottombutton} subject={'évènement'} onPress={() => navigation.navigate('MainEvent',{screen: 'EditEvent',params: {Ability: false}})} />
           
         </View>
-      </View>
+      </View>:
+      <Loading />
+      }
     </KeyboardAvoidingView>
   )
 }

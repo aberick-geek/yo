@@ -135,7 +135,7 @@ export default function LoginScreen({ navigation }) {
         <View style={styles.row}>
           <Text>Vous n'avez pas encore de compte ?</Text>
           <TouchableOpacity onPress={() => navigation.replace('RegisterScreen')}>
-            <Text style={styles.link}>Inscription</Text>
+            <Text style={styles.link}> Inscription</Text>
           </TouchableOpacity>
         </View>
       </View>
