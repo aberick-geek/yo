@@ -71,8 +71,8 @@ export default function ListeEvent({  route, navigation }) {
         />
       </View>
       <View> 
-        <TouchableOpacity style={{ width:30, marginTop: Platform.OS === 'android' ? 5 : 5 }} onPress={()=> navigation.navigate('OptionAccountPromoteur')}>
-            <Ionicons name={'cog'} color={'black'} style={{alignSelf: 'flex-end'}} size={22} />
+        <TouchableOpacity style={{ width:30, marginTop: Platform.OS === 'android' ? 5 : 5 }} onPress={()=> navigation.navigate('OptionAccountPromoteur', {Id: IdPromoteur} )}>
+            <Ionicons name={'cog'} color={'#00A6DB'} style={{alignSelf: 'flex-end'}} size={22} />
           </TouchableOpacity>
       </View>
       </View>

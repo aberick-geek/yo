@@ -1,17 +1,21 @@
 import { ScrollView } from "react-native";
 import { SafeAreaView } from "react-native";
-import { View, Text, StyleSheet, ImageBackground, TouchableOpacity,  Alert, TextInput, Pressable, Platform } from "react-native";
+import { Image, View, Text, StyleSheet, ImageBackground, TouchableOpacity,  Alert, TextInput, Pressable, Platform } from "react-native";
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import React, {useEffect, useContext, useState, } from 'react';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import firestore from '@firebase/firestore';
+import { insertSubDoc, selectDoc, updateSubDoc , updateDocId} from '../../helpers/request';
+import { emailValidator } from '../../helpers/emailValidator'
+import { passwordValidator } from '../../helpers/passwordValidator'
+import { nameValidator } from '../../helpers/nameValidator'
+import { socialnameValidator } from '../../helpers/socialnameValidator'
 import PhoneInput from "react-native-phone-number-input";
-// import {auth} from '../config/firebase';
+import { db } from '../../config/firebase'
+import Loading from "../../components/loading";
 import storage from '@firebase/storage';
-// import {AuthContext} from '../navigation/AuthProvider';
- 
 
- const Separator = () => (
+  const Separator = () => (
   <View style={styles.separator} />
   );
 
@@ -31,135 +35,185 @@ import storage from '@firebase/storage';
       </Pressable>
     );
   }
-  const EditProfileScreen = () => {
-    // const {user, logout} = useContext(AuthContext);
-    const [image, setImage] = useState(null);
-    const [uploading, setUploading] = useState(false);
-    const [transferred, setTransferred] = useState(0);
-    const [userData, setUserData] = useState(null);
-  
-    const getUser = async() => {
-      const currentUser = await firestore()
-      .collection('users')
-      .doc(user.uid)
-      .get()
-      .then((documentSnapshot) => {
-        if( documentSnapshot.exists ) {
-          console.log('User Data', documentSnapshot.data());
-          setUserData(documentSnapshot.data());
-        }
-      })
-    }}
-  const handleUpdate = async() => {
-    firestore()
-    .collection('users')
-    .doc(user.uid)
-    .update({
-      fname: userData.fname,
-      lname: userData.lname,
-      about: userData.about,
-      phone: userData.phone,
-      country: userData.country,
-      city: userData.city,
-      userImg: imgUrl,
-    })
-    .then(() => {
-      console.log('User Updated!');
-      Alert.alert(
-        'Profile Updated!',
-        'Your profile has been updated successfully.'
-      );
+//   const handleDelete =() => {
+//     auth
+//        signInWithEmailAndPassword(auth, email.value, password.value)
+//       .then(userCredentials => {
+// 	firebase.database().ref('/users').child(user.uid).remove();
+//         return user.delete();
+//    });
+// }
+export default function OptionAccountPromoteur({route, navigation}) {
+  const IdPromoteur = route.params.Id
+  const [socialname, setsocialname] = useState({ value: '', error: '' })
+  const [RCCM, setRCCM] = useState({ value: '', error:''})
+  const [name, setName] = useState({ value: '', error: '' })
+  const [email, setEmail] = useState({ value: '', error: '' })
+  const [password, setPassword] = useState({ value: '', error: '' })
+  const [loading, setLoading] = useState(false)
+  const [userData, setUserData] = useState(null);
+  const getUser = async() => {
+    const currentUser = await firestore()
+    .collection('Promoteurs')
+    .doc(IdPromoteur)
+    .get()
+    .then((documentSnapshot) => {
+      if( documentSnapshot.exists ) {
+        console.log('User Data', documentSnapshot.data());
+        setUserData(documentSnapshot.data());
+      }
     })
   }
-
-  const handleDelete =() => {
-    auth
-       signInWithEmailAndPassword(auth, email.value, password.value)
-      .then(userCredentials => {
-	firebase.database().ref('/users').child(user.uid).remove();
-        return user.delete();
-   });
-}
-export default function OptionAccountPromoteur() {
+  const handleUpdate =() => {
+  const socialnameError = socialnameValidator(socialname.value)
+  const nameError = nameValidator(name.value)
+  const emailError = emailValidator(email.value)
+  const passwordError = passwordValidator(password.value)
+  if (emailError || passwordError || nameError || socialnameError) {
+    console.log("Envoie")
+    setName({ ...name, error: nameError })
+    setEmail({ ...email, error: emailError })
+    setPassword({ ...password, error: passwordError })
+    setsocialname({ ...socialname, error: socialnameError })
+    console.log(error)
+    return
+  }else{
+    updateDocId(db,'Promoteurs', IdPromoteur, {
+              Date_Creation: new Date().toUTCString(),
+              Email: email.value,
+              Nom: name.value,
+              Nom_Entreprise: socialname.value,
+              Password: password.value,
+              RCCM: RCCM.value,
+          },"Les informations ont été mises à jour",)
+          navigation.goBack()
+  }}
+  // const handleUpdate = async(IdPromoteur) => {
+  //   firestore()
+  //   .collection('Promoteurs')
+  //   .doc("IdPromoteur")
+  //   .update({
+  //     Date_Creation: new Date().toUTCString(),
+  //     Email: email.value,
+  //     Nom: name.value,
+  //     Nom_Entreprise: socialname.value,
+  //     Password: password.value,
+  //     RCCM: RCCM.value,
+  //   })
+  //   .then(() => {
+  //     console.log('User Updated!');
+  //     Alert.alert(
+  //       'Profile Updated!',
+  //       'Your profile has been updated successfully.'
+  //     );
+  //   }).catch((error)=>{console.log(error)})
+  // }
+    
+  useEffect(()=> { 
+    selectDoc(db,'Promoteurs',IdPromoteur).then(
+        (result)=>{
+            setsocialname({value: result.Nom_Entreprise, error:''})
+            setName({value: result.Nom, error:''})
+            setRCCM({value: result.RCCM, error:''})
+            setEmail({value: result.Email, error:''})
+            setPassword({value: result.Password, error:''})
+            setLoading(true)
+            return result
+            console.log(result)
+        }
+    ).catch((error)=>{console.log(error)})
+    console.log(IdPromoteur)
+  },[])
     return(
         <SafeAreaView >
             <ScrollView style={styles.scrollView}>
-            
             <View style={styles.container}
             contentContainerStyle={styles.scrollView}>
-                <Ionicons name={'cogs'} color={'#000000'} style={{alignSelf: 'center'}} size={30} />
+              <Image
+                style={styles.userImg}
+                source={require('../../assets/user.jpg')}
+              />
+                <Ionicons name={'cogs'} color={'#00A6DB'} style={{alignSelf: 'center'}} size={30} />
                 <Text style={styles.userName}>Géneral</Text>
-               <View style={styles.action}>
-                <FontAwesome name="user-o" color="#00A6DB" size={20} />
-                <TextInput
-                    placeholder="Nom du promoteur"
-                    placeholderTextColor="#666666"
-                    autoCorrect={false}
-                    // value={userData ? userData.fname : ''}
-                    // onChangeText={(txt) => setUserData({...userData, fname: txt})}
-                    style={styles.textInput}
-                />
-                </View>
-                <Separator />
+                {loading ?
+                (<View>
                 <View style={styles.action}>
-                <FontAwesome name="hospital-o" color="#00A6DB" size={20} />
-                <TextInput
-                    placeholder="Nom de l'entreprise"
-                    placeholderTextColor="#666666"
-                    autoCorrect={false}
-                    // value={userData ? userData.fname : ''}
-                    // onChangeText={(txt) => setUserData({...userData, fname: txt})}
-                    style={styles.textInput}
-                />
-                </View>
-                <Separator />
-                <View style={styles.action}>
-                <FontAwesome name="cc" color="#00A6DB" size={20} />
-                <TextInput
-                    placeholder="RCCM"
-                    placeholderTextColor="#666666"
-                    autoCorrect={false}
-                    // value={userData ? userData.fname : ''}
-                    // onChangeText={(txt) => setUserData({...userData, fname: txt})}
-                    style={styles.textInput}
-                />
-                </View>
-                <Separator />
-                <View style={styles.action}>
-                <FontAwesome name="low-vision" color="#00A6DB" size={20} />
-                <TextInput
-                    placeholder="Mot de passe"
-                    placeholderTextColor="#666666"
-                    autoCorrect={false}
-                    // value={userData ? userData.fname : ''}
-                    // onChangeText={(txt) => setUserData({...userData, fname: txt})}
-                    style={styles.textInput}
-                />
-                </View>
-                <Separator />
-                <View style={styles.action}>
-                <FontAwesome name="at" color="#00A6DB" size={20} />
-                <TextInput
-                    placeholder="email"
-                    placeholderTextColor="#666666"
-                    autoCorrect={false}
-                    // value={userData ? userData.fname : ''}
-                    // onChangeText={(txt) => setUserData({...userData, fname: txt})}
-                    style={styles.textInput}
-                />
+                  <FontAwesome name="user-o" color="#00A6DB" size={20} />
+                  <TextInput
+                      placeholder="Nom du promoteur"
+                      placeholderTextColor="#666666"
+                      autoCorrect={false}
+                      value={name.value}
+                      onChangeText={(text) => setName({ value: text, error: '' })}
+                      style={styles.textInput}
+                  />
+                  </View>
+                  <Separator />
+                  <View style={styles.action}>
+                  <FontAwesome name="hospital-o" color="#00A6DB" size={20} />
+                  <TextInput
+                      placeholder="Nom de l'entreprise"
+                      placeholderTextColor="#666666"
+                      autoCorrect={false}
+                      value={socialname.value}
+                      onChangeText={(text) => setsocialname({ value: text, error: '' })}
+                      style={styles.textInput}
+                  />
+                  </View>
+                  <Separator />
+                  <View style={styles.action}>
+                  <FontAwesome name="cc" color="#00A6DB" size={20} />
+                  <TextInput
+                      placeholder="RCCM"
+                      placeholderTextColor="#666666"
+                      autoCorrect={false}
+                      value={RCCM.value}
+                      onChangeText={(text) => setRCCM({ value: text, error: '' })}
+                      style={styles.textInput}
+                      autoCapitalize
+                      editable="false"
+                      maxLength="30"
+                  />
+                  </View>
+                  <Separator />
+                  <View style={styles.action}>
+                  <FontAwesome name="low-vision" color="#00A6DB" size={20} />
+                  <TextInput
+                      placeholder="Mot de passe"
+                      placeholderTextColor="#666666"
+                      autoCorrect={false}
+                      value={password.value}
+                      onChangeText={(text) => setPassword({ value: text, error: '' })}
+                      style={styles.textInput}
+                      disable
+                      secureTextEntry
+                  />
+                  </View>
+                  <Separator />
+                  <View style={styles.action}>
+                  <FontAwesome name="at" color="#00A6DB" size={20} />
+                  <TextInput
+                      placeholder="email"
+                      placeholderTextColor="#666666"
+                      autoCorrect={false}
+                      value={email.value}
+                      onChangeText={(text) => setEmail({ value: text, error: '' })}
+                      style={styles.textInput}
+                  />
                 </View>
                 <Separator />
                 <View style={styles.action}>
                 <FontAwesome name="phone" color="#00A6DB" size={20} />
-                <TextInput
+                {/* <TextInput
                     placeholder="Numéro de telephone"
                     placeholderTextColor="#666666"
                     autoCorrect={false}
                     // value={userData ? userData.fname : ''}
                     // onChangeText={(txt) => setUserData({...userData, fname: txt})}
                     style={styles.textInput}
-                />
-                <PhoneInput
+                /> */}
+                </View>
+                {/* <PhoneInput
                     // ref={phoneInput}
                     // defaultValue={value}
                     defaultCode="DM"
@@ -173,13 +227,15 @@ export default function OptionAccountPromoteur() {
                     withDarkTheme
                     withShadow
                     autoFocus
-                />
-                </View>
+                /> */}
+                </View>):
+                <Loading/>
+                }
                 <Separator />
                 <Button
                     style={styles.button}
                     title="Mettre à jour"
-                    onPress={() => Alert.alert('Vos informations sont à jour')}
+                    onPress={()=>handleUpdate()}
                 />
                 <Separator />
                 <Buttonn2
@@ -197,6 +253,12 @@ export default function OptionAccountPromoteur() {
 const styles = StyleSheet.create({
   scrollView:{
     height: "100%",
+  },
+  userImg: {
+    height: 80,
+    width: 80,
+    borderRadius: 75,
+    alignSelf: 'center'
   },
     container: {
         flex: 1,
@@ -266,4 +328,3 @@ const styles = StyleSheet.create({
         color: 'white',
       },
   })
-   

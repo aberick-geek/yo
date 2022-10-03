@@ -19,6 +19,12 @@ export async function updateSubDoc(db, Collection, data,MsgWin, IdDoc,subCollect
     const EventRef = doc(subCollectionRef,IdSubDoc)
     await updateDoc(EventRef,data).then(Alert.alert(MsgWin))
 }
+export async function updateDocId(db, Col, IdDoc, data, MsgWin){
+    const Collection = collection(db, Col );
+    const CollectionRef = doc(Collection,IdDoc)
+    await updateDoc(CollectionRef,data).then(Alert.alert(MsgWin)).catch((e)=>console.log(e))
+}
+
 export async function selectSubDoc(db, Collection, MsgWin, IdDoc,subCollection, IdSubDoc){
     const promoteur = collection(db, Collection );
     const subCollectionRef = collection(promoteur,IdDoc, subCollection)

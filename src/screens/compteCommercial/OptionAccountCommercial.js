@@ -6,81 +6,57 @@ import React, {useEffect, useContext, useState, } from 'react';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import firestore from '@firebase/firestore';
 import PhoneInput from "react-native-phone-number-input";
-// import {auth} from '../config/firebase';
 import storage from '@firebase/storage';
-// import {AuthContext} from '../navigation/AuthProvider';
- 
 
- const Separator = () => (
-  <View style={styles.separator} />
+export  function Button(props) {
+  const { onPress, title = 'Save' } = props;
+  return (
+    <Pressable style={styles.button} onPress={onPress}>
+      <Text style={styles.text}>{title}</Text>
+    </Pressable>
   );
-
-  export  function Button(props) {
-    const { onPress, title = 'Save' } = props;
-    return (
-      <Pressable style={styles.button} onPress={onPress}>
-        <Text style={styles.text}>{title}</Text>
-      </Pressable>
-    );
-  }
-  export  function Buttonn2(props) {
-    const { onPress, title = 'Save' } = props;
-    return (
-      <Pressable style={styles.buttonn2} onPress={onPress}>
-        <Text style={styles.text}>{title}</Text>
-      </Pressable>
-    );
-  }
-  const EditProfileScreen = () => {
-    // const {user, logout} = useContext(AuthContext);
-    const [image, setImage] = useState(null);
-    const [uploading, setUploading] = useState(false);
-    const [transferred, setTransferred] = useState(0);
-    const [userData, setUserData] = useState(null);
-  
-    const getUser = async() => {
-      const currentUser = await firestore()
-      .collection('users')
-      .doc(user.uid)
-      .get()
-      .then((documentSnapshot) => {
-        if( documentSnapshot.exists ) {
-          console.log('User Data', documentSnapshot.data());
-          setUserData(documentSnapshot.data());
-        }
-      })
-    }}
-  const handleUpdate = async() => {
-    firestore()
-    .collection('users')
-    .doc(user.uid)
-    .update({
-      fname: userData.fname,
-      lname: userData.lname,
-      about: userData.about,
-      phone: userData.phone,
-      country: userData.country,
-      city: userData.city,
-      userImg: imgUrl,
-    })
-    .then(() => {
-      console.log('User Updated!');
-      Alert.alert(
-        'Profile Updated!',
-        'Your profile has been updated successfully.'
-      );
-    })
-  }
-
-  const handleDelete =() => {
-    auth
-       signInWithEmailAndPassword(auth, email.value, password.value)
-      .then(userCredentials => {
-	firebase.database().ref('/users').child(user.uid).remove();
-        return user.delete();
-   });
 }
-export default function OptionAccountPromoteur() {
+export  function Buttonn2(props) {
+  const { onPress, title = 'Save' } = props;
+  return (
+    <Pressable style={styles.buttonn2} onPress={onPress}>
+      <Text style={styles.text}>{title}</Text>
+    </Pressable>
+  );
+}
+export default function OptionAccountCommercial() {
+    
+    const Separator = () => (
+      <View style={styles.separator} />
+      );
+    
+    const EditProfileScreen = () => {
+  const IdCommercial = route.params.Id
+  const [name, setName] = useState({ value: '', error: '' })
+  const [email, setEmail] = useState({ value: '', error: '' })
+  const [password, setPassword] = useState({ value: '', error: '' })
+  const [loading, setLoading] = useState(false)
+
+    const handleUpdate =() => {
+    const nameError = nameValidator(name.value)
+    const emailError = emailValidator(email.value)
+    const passwordError = passwordValidator(password.value)
+    if (emailError || passwordError || nameError || socialnameError) {
+      setName({ ...name, error: nameError })
+      setEmail({ ...email, error: emailError })
+      setPassword({ ...password, error: passwordError })
+      setsocialname({ ...socialname, error: socialnameError })
+      console.log(error)
+      return
+    }else{
+      updateDocId(db,'Commercial', IdCommercial, {
+                Date_Creation: new Date().toUTCString(),
+                Email: email.value,
+                Nom: name.value,
+                Password: password.value,
+            },"Les informations ont été mises à jour",)
+            navigation.goBack()
+    }}
     return(
         <SafeAreaView >
             <ScrollView style={styles.scrollView}>
@@ -95,8 +71,8 @@ export default function OptionAccountPromoteur() {
                     placeholder="Nom du commercial"
                     placeholderTextColor="#666666"
                     autoCorrect={false}
-                    // value={userData ? userData.fname : ''}
-                    // onChangeText={(txt) => setUserData({...userData, fname: txt})}
+                    value={name.value}
+                    onChangeText={(text) => setName({ value: text, error: '' })}
                     style={styles.textInput}
                 />
                 </View>
@@ -107,8 +83,8 @@ export default function OptionAccountPromoteur() {
                     placeholder="Mot de passe"
                     placeholderTextColor="#666666"
                     autoCorrect={false}
-                    // value={userData ? userData.fname : ''}
-                    // onChangeText={(txt) => setUserData({...userData, fname: txt})}
+                    value={Password.value}
+                      onChangeText={(text) => setPassword({ value: text, error: '' })}
                     style={styles.textInput}
                 />
                 </View>
@@ -119,15 +95,15 @@ export default function OptionAccountPromoteur() {
                     placeholder="email"
                     placeholderTextColor="#666666"
                     autoCorrect={false}
-                    // value={userData ? userData.fname : ''}
-                    // onChangeText={(txt) => setUserData({...userData, fname: txt})}
+                    value={email.value}
+                      onChangeText={(text) => setEmail({ value: text, error: '' })}
                     style={styles.textInput}
                 />
                 </View>
                 <Separator />
                 <View style={styles.action}>
                 <FontAwesome name="phone" color="#00A6DB" size={20} />
-                <TextInput
+                {/* <TextInput
                     placeholder="Numéro de telephone"
                     placeholderTextColor="#666666"
                     autoCorrect={false}
@@ -149,13 +125,13 @@ export default function OptionAccountPromoteur() {
             withDarkTheme
             withShadow
             autoFocus
-          />
+          /> */}
                 </View>
                 <Separator />
                 <Button
                     style={styles.button}
                     title="Mettre à jour"
-                    onPress={() => Alert.alert('Vos informations sont à jour')}
+                    onPress={handleUpdate}
                 />
                 <Separator />
                 <Buttonn2
@@ -241,4 +217,4 @@ const styles = StyleSheet.create({
         color: 'white',
       },
   })
-   
+}
