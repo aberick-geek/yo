@@ -28,9 +28,10 @@ export default function ListeEvent({  route, navigation }) {
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(true)
   useEffect(()=>{
+    setLoading(true)
     const list = []
     selectSubCol(db,'Promoteurs',IdPromoteur,"evenement").then(async (result)=> {
-    result.forEach((elt, index)=> {
+      result.forEach((elt, index)=> {
         list.push(elt[0])
         if(index === result.length - 1){
           return setData(list)
@@ -87,12 +88,12 @@ export default function ListeEvent({  route, navigation }) {
           <View style={styles.renderList}>
             <ScrollView>
               {dataFilter.length == 0 ? 
-                <ListEmpty subject="évènement" addSubject /> : <ListObject Data={dataFilter} navigator={navigation} screen={'MainEvent'} />}
+                <ListEmpty subject="Ajouter un évènement pour continuer" addSubject /> : <ListObject Data={dataFilter} navigator={navigation} screen={'MainEvent'} />}
             </ScrollView>
           </View>
         </View>
         <View style={styles.bottomView}>
-          <Bottombutton style={styles.bottombutton} subject={'évènement'} onPress={() => navigation.navigate('MainEvent',{screen: 'EditEvent',params: {Ability: false}})} />
+          <Bottombutton style={styles.bottombutton} subject={'Ajouter évènement'} onPress={() => navigation.navigate('MainEvent',{screen: 'EditEvent',params: {Ability: false}})} />
           
         </View>
       </View>:

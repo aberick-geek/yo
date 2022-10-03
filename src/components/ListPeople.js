@@ -31,7 +31,7 @@ export default function ListPeople({ Data, navigator }) {
                   <Text style={styles.title}>{item.Nom}</Text>
                 </View>
                 <View>
-                  <Text style={styles.subtitle}>{item.Date_Creation}</Text>
+                  <Text style={styles.subtitle}>ajouté {item.dateAjout}</Text>
                 </View>
               </View>
             </View>

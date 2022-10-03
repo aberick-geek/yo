@@ -52,6 +52,7 @@ export default function RegisterScreen({ navigation }) {
             Nom_Entreprise:socialname?.value,
             Password:password?.value,
             RCCM:RCCM?.value,
+            Profil: 'https://firebasestorage.googleapis.com/v0/b/database-projet-yo.appspot.com/o/profils%2Fe832a81a-398a-4382-97cd-32fee95ff09d.png?alt=media&token=a2a93f20-bb91-4c00-ac68-a8a82dba99b2'
           }).then(console.log('vous etes connecté'))
           navigation.reset({
             index: 0,

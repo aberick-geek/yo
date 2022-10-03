@@ -16,18 +16,9 @@ export default function ListEmpty({ subject , addSubject}) {
       </View>
       <View>
         <Text style={styles.styletext}>
-          Aucun {subject} trouvé
+          {subject}
         </Text>
       </View>
-      {addSubject && (
-        <View>
-          <View>
-            <Text>
-              Veuillez ajouter un {subject} pour continuer
-            </Text>
-          </View>
-        </View>
-      )}
     </View>
   )
 }

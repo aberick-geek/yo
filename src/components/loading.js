@@ -1,9 +1,14 @@
 import { ActivityIndicator,View, StyleSheet } from "react-native";
 
-export default function Loading(){
+export default function Loading(col){
     return (
         <View style={styles.loadingScreen}>
-            <ActivityIndicator size={60} color={'#00A6DB'} />
+            {
+                col.col==undefined ?
+                <ActivityIndicator size={60} color={'#00A6DB'} />
+                :
+                <ActivityIndicator size={60} color={'white'} />
+            }
         </View>
     )
     

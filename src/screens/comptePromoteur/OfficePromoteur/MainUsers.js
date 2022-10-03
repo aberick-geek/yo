@@ -1,35 +1,21 @@
 import { useState, useEffect } from "react";
-import { View, Text, StyleSheet, Platform, KeyboardAvoidingView, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, Alert, Platform, KeyboardAvoidingView, ScrollView, TouchableOpacity } from "react-native";
 import TextInput from "../../../components/TextInput";
 import ListEmpty from "../../../components/ListEmpty";
 import ListPeople from "../../../components/ListPeople";
-import { useNavigation } from '@react-navigation/native'
+import { useIsFocused, useNavigation } from '@react-navigation/native'
 import Bottombutton from "../../../components/Bottombutton";
 import { BottomSheet } from 'react-native-btr';
 import Button from "../../../components/Button";
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import { SocialIcon } from 'react-native-elements';
 import { emailValidator } from "../../../helpers/emailValidator";
-import { insertDoc, checkDoc, selectDoc } from "../../../helpers/request";
+import { insertDoc, checkDocCond, selectDoc, checkDocConds } from "../../../helpers/request";
 import { db } from "../../../config/firebase";
 import Loading from "../../../components/loading";
 
 export default function MainUsers({navigation, route}) {
-    useEffect(()=>{
-        const list = []
-        checkDoc(db,'Tokens','status','accept').then((result)=>{
-            result.forEach((token, index)=>{
-                selectDoc(db, 'Commercial', token.data().IdCommercial).then((result)=>{
-                    if(!!result){
-                        list.push(result)
-                    }else{
-                        console.log(result,'sa ne marche pas')
-                    }
-                })
-            })
-        })
-    })
-    useEffect(() => { setDataFilter(data) }, [data])
+    const isFocused = useIsFocused()
     const IdEvenement = route.params.IdEvenement
     const IdPromoteur = route.params.IdPromoteur
     const [searchFocus, setSearchFocus] = useState(false)
@@ -41,6 +27,7 @@ export default function MainUsers({navigation, route}) {
     const [linkLoading, setLinkLoading] = useState(false);
     const [tokenId, setTokenId] = useState('');
     const [refresh, setRefresh] = useState(true);
+    const [load, setLoad] = useState(true);
     const [emailCommercial, setEmailCommercial] = useState({ value: '', error: '' });
     const navigateur = useNavigation()
     navigateur.setOptions({
@@ -48,7 +35,7 @@ export default function MainUsers({navigation, route}) {
     })
     const search = (text) => {
         setDataFilter(
-        data.filter((i) => i.title.toLowerCase().includes(text.toLowerCase()))
+        data.filter((i) => i.Nom.toLowerCase().includes(text.toLowerCase()))
         )
     }
     const toggleBottomNavigationView = () => {
@@ -68,12 +55,12 @@ export default function MainUsers({navigation, route}) {
             setEmailCommercial({ ...emailCommercial, error: emailError })
         }else{
             const commercialCheck = false
-            checkDoc(db,'Tokens','emailCommercial',emailCommercial.value).then((result)=>
+            checkDocConds(db,'Tokens','emailCommercial',emailCommercial.value,'IdEvenement',IdEvenement).then((result)=>
             {
-                if(result.size == 0) {
+                if(result.length == 0) {
                     let data = {
                         emailCommercial: emailCommercial.value,
-                        IdPromotteur: IdPromoteur,
+                        IdPromoteur: IdPromoteur,
                         IdEvenement: IdEvenement,
                         status: 'wait',
                         valide: true,
@@ -84,7 +71,7 @@ export default function MainUsers({navigation, route}) {
                         setTokenId(result)
                         setLinkLoading(true)
                     })
-                } else if(result.size == 1){
+                } else if(result.length == 1){
                     result.forEach((elt)=> {
                         setLink(true)
                         setTokenId(elt.id)
@@ -97,6 +84,27 @@ export default function MainUsers({navigation, route}) {
             )
         }
     }
+    useEffect(()=>{
+        setRefresh(false)
+        const list = []
+        checkDocConds(db, 'Tokens', 'IdEvenement',IdEvenement,'status','accept').then((result)=>{
+            result.forEach((elt, index)=>{
+                selectDoc(db, 'Commercial', elt.data().IdCommercial).then((res)=>{
+                    list.push({dateAjout: elt.data().date, ...res})
+                    if(index == result.length - 1){
+                    setData(list)
+                    setDataFilter(list)
+                    setRefresh(true)
+                    }
+                }).catch((e)=>{
+                    console.log(e)
+                })
+            })
+            if(result.length == 0){
+                setRefresh(true)
+            }
+        })
+    },[isFocused,load])
     return (
         <KeyboardAvoidingView style={{backgroundColor: 'white'}}>
             <View style={styles.container}>
@@ -111,22 +119,22 @@ export default function MainUsers({navigation, route}) {
                     onBlur = {()=>setSearchFocus(!searchFocus)}
                     placeholder="rechercher..."
                     />
-                    <TouchableOpacity style={ styles.refresh } onPress={()=>setRefresh(true)}>
+                    <TouchableOpacity style={ styles.refresh } onPress={()=>setLoad(!load)}>
                         <Ionicons name={'redo'} size={22} />
                     </TouchableOpacity>
                 </View>
                 <View style={styles.ListOfPoeple}>
-                {refresh?
+                {(refresh || !isFocused) ?
                 (
                     <ScrollView style={styles.scrollContainer}>
                     {dataFilter.length===0 ? 
-                        <ListEmpty subject="commercial" addSubject /> : <ListPeople Data={dataFilter} navigator={navigation} />}
+                        <ListEmpty subject="Aucun commercial trouver" addSubject /> : <ListPeople Data={dataFilter} navigator={navigation} />}
                     </ScrollView>):
                 <Loading />
                 }
                 </View>
                     <View style={styles.bottomView}>
-                    <Bottombutton style={styles.bottombutton} subject={'commercial'} onPress={toggleBottomNavigationView} />
+                    <Bottombutton style={styles.bottombutton} subject={'joindre un commercial'} onPress={toggleBottomNavigationView} />
                 </View>
                 <BottomSheet
                     visible={visible}

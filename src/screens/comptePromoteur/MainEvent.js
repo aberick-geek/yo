@@ -1,24 +1,33 @@
-import React, { useState } from 'react'
-import { View, Text, StyleSheet, Platform, TouchableOpacity } from 'react-native'
+import React, { useState, useEffect } from 'react'
+import { View, Text, StyleSheet, Platform, TouchableOpacity,Alert,Image } from 'react-native'
 import { Provider } from 'react-native-paper'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import Ionicons from 'react-native-vector-icons/Ionicons'
-import ProfilePicture from 'react-native-profile-picture'
 import { useNavigation } from '@react-navigation/native'
 import { theme } from '../../core/theme'
 import { EditEvent, Scanner, Statistiques, MainUsers } from './OfficePromoteur'
 import { imagePicker } from "../../helpers/ImagePicker";
+import { selectDoc, updateDocument } from '../../helpers/request'
+import { db, getDownloadURL } from '../../config/firebase'
+import Loading from '../../components/loading'
 
 const tab = createBottomTabNavigator()
 
-const entreprise = 'Nobisoft'
-
 export default function MainPromoteurEvent({ route }) {
+  const [entreprise, setEntreprise] = useState('')
   const IDEvent = route.params.ItemsId
   const IDPromoteur = route.params.Id
   const Ability = route.params.Ability
   const [isPicture, setIsPicture] = useState(false)
+  const [loading, setLoading] = useState(false)
   const [profil, setProfil] = useState('')
+  useEffect(()=>{
+    selectDoc(db,'Promoteurs',IDPromoteur).then((promoteur)=>{
+      setEntreprise(promoteur.Nom_Entreprise)
+      setProfil(promoteur.Profil)
+      setLoading(true)
+    }).catch((e)=>{console.log(e)})
+  },[])
   const navigateur = useNavigation()
   navigateur.setOptions({
     headerStyle: {
@@ -30,25 +39,32 @@ export default function MainPromoteurEvent({ route }) {
       return (
         <View style={styles.container}>
           <Text style={styles.text}>{entreprise}</Text>
-          <View>
-            <ProfilePicture
-              isPicture={isPicture}
-              requirePicture={require("../../assets/Project.jpg")}
-              backgroundColor="#D9D9D9"
-              user={entreprise}
-              shape="circle"
+          {loading ?
+          (<View>
+            <Image 
+            style={styles.profil}
+              source={{uri: profil}}
             />
             <TouchableOpacity
-              onPress={async () => {
-                let image = await imagePicker('profils/','Votre profil a été mise a jour')
-                setProfil(image)
-                console.log(profil)
-                setIsPicture(true)
+              onPress={() => {
+                imagePicker('profils/','Votre profil a été mise a jour').then((image)=>{
+                  if(image){
+                    getDownloadURL(image).then((img)=>{
+                      updateDocument(db,'Promoteurs',IDPromoteur,{Profil: img},'votre Profil a bien été mise a jour').then(()=>{
+                        setProfil(img)
+                      })
+                    })
+                  }else{
+                    console.log('aucune image selectionné')
+                  }
+                }).catch((e)=>Alert.alert(e))
               }}
             >
-              <Ionicons style={styles.camera} name="camera-sharp" color={'gray'} size={20} />
+              <Ionicons style={styles.camera} name="camera-sharp" color={'#fff'} size={20} />
             </TouchableOpacity>
-          </View>
+          </View>):
+          <Loading col={true}/>
+          }
         </View>
       )
     },
@@ -167,13 +183,18 @@ const styles = StyleSheet.create({
   },
   camera: {
     position: 'absolute',
-    bottom: 0,
-    right: 0,
+    bottom: -2,
+    right: -10,
   },
   backMenu: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  profil: {
+    height: Platform.OS==='android'? 50: 50,
+    width: Platform.OS==='android'? 50: 50,
+    borderRadius: Platform.OS==='android'? 50: 50
   },
 })

@@ -4,7 +4,7 @@ export default function Bottombutton({ subject, ...props }) {
     return (
         <View>
             <TouchableOpacity {...props}>
-                <Text style={styles.Add_event}>+ Ajouter un {subject}</Text>
+                <Text style={styles.Add_event}>+ {subject}</Text>
             </TouchableOpacity>
         </View>
     )

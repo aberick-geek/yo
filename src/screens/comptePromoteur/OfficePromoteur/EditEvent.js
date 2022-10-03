@@ -6,13 +6,15 @@ import TextInput from "../../../components/TextInput"
 import Button from "../../../components/Button"
 import DateTimePickerModal from "react-native-modal-datetime-picker"
 import Ionicons from 'react-native-vector-icons/FontAwesome5'
-import { imagePicker } from '../../../helpers/ImagePicker'
+import { imagesPicker } from '../../../helpers/imagesPicker'
 import { Image } from 'react-native-elements';
 import Animated, {interpolate , useSharedValue, Extrapolate, useAnimatedStyle} from 'react-native-reanimated'
 import { validatorInput } from '../../../helpers/validatorInputEmpty'
 import { insertSubDoc, selectSubDoc, updateSubDoc } from '../../../helpers/request'
-import { db } from '../../../config/firebase'
+import { db, getDownloadURL } from '../../../config/firebase'
 import Loading from '../../../components/loading'
+import { generate } from '../../../helpers/generateUniqueId'
+import { upload } from '../../../helpers/uploadePicture'
 
 const AnimatedFlatList = Animated.createAnimatedComponent(FlatList)
 const SRC_WIDTH = Dimensions.get('window').width
@@ -20,7 +22,7 @@ const CARD_LENGTH = Platform.OS === 'ios' ? SRC_WIDTH*0.75 : SRC_WIDTH*0.8
 const SPACING = SRC_WIDTH*0.01
 const SIDECARD_LENGTH = Platform.OS === 'ios' ? (SRC_WIDTH*0.07)/2 : (SRC_WIDTH*0.09)/2
 
-function Item({index, scrollx, lastIndex}){
+function Item({index, data, scrollx, lastIndex}){
 
     const size = useSharedValue(0.8)
 
@@ -36,24 +38,18 @@ function Item({index, scrollx, lastIndex}){
         [0.75, 1, 0.75],
         Extrapolate.CLAMP,
     )
-
-        const cardStyle = useAnimatedStyle(()=>{
-            return{
-                transform: [{scaleY: size.value}],
-            }
-        })
     
     return(
-        <Animated.View style={[styles.Item, cardStyle, {
+        <Animated.View style={[styles.Item, {
             marginLeft: index== 0 ? SIDECARD_LENGTH : SPACING,
             marginRight: index== lastIndex? SIDECARD_LENGTH : SPACING,
         }]}>
             <Image 
                 transition={true}
-                source={require('../../../assets/téléchargement.jpeg')}
+                source={{uri: data.img}}
                 style={styles.ItemImage}
             />
-            <TouchableOpacity onPress={()=>console.log('photo suprimer')}>
+            <TouchableOpacity onPress={()=>removePicture(data.id)}>
                 <Ionicons style={styles.deletePicture} name='times' color={'black'} size={22}/>
             </TouchableOpacity>
         </Animated.View>
@@ -76,6 +72,8 @@ export default function EditEvent({route, navigation}) {
     const [isDatePickerVisibleDebut, setDatePickerVisibilityDebut] = useState(false)
     const [isDatePickerVisibleFin, setDatePickerVisibilityFin] = useState(false)
     const [scrollx, setScrollx]=useState(0)
+    const [galerie, setGalerie]=useState([])
+    const [galerieUpload, setGalerieUpload]=useState([])
     useEffect(()=> {
         if(ability){
         selectSubDoc(db,'Promoteurs', "l'évènement a bien été chargé",IdPromoteur,'evenement',IdEvenement).then(
@@ -94,39 +92,6 @@ export default function EditEvent({route, navigation}) {
             setLoading(false)
         }
     },[])
-
-    const DATA = [
-        {
-        id: 'bd7acbea-c1b1-46c2-aed5-3ad53abb28ba',
-        title: 'Festival des couloirs',
-        subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-        id: '3ac68afc-c605-48d3-a4f8-fbd91aa97f63',
-        title: 'Festival Fomaric',
-        subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-        id: 'bd7acpee-c1b1-46c2-aed5-3ad53abb28ba',
-        title: 'Festival des couloirs',
-        subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-        id: '3acp8afc-c6b05-48d3-a4f8-fbd91aa97f63',
-        title: 'Festival Fomaric',
-        subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-        id: 'bd7acbea-c1f1-46c2-aed5-3ad53abb28ba',
-        title: 'Festival des couloirs',
-        subtitle: "Créé il y'a 2 minutes",
-        },
-        {
-        id: '3ac68afc-c6f5-48d3-a4f8-fbd91aa97f63',
-        title: 'Festival Fomaric',
-        subtitle: "Créé il y'a 2 minutes",
-        },
-    ]
 
     const showDatePickerDebut = () => {
         setDatePickerVisibilityDebut(true);
@@ -150,6 +115,25 @@ export default function EditEvent({route, navigation}) {
         setDateDebutString({ value: date.toUTCString(), error: '' })
         hideDatePickerDebut();
     }
+    const addPictureEvent = () => {
+        imagesPicker().then((pick)=>{
+            if(pick){
+                upload('Images_evenement/',pick,"l'images a bien été ajuter a la galerie").then((picture)=>{
+                    setGalerie(galerie => [...galerie, {id: generate(), img: pick}]);
+                    setTimeout(() => {
+                        getDownloadURL(picture).then((img)=>{
+                        setGalerieUpload(galerieUpload => [...galerieUpload, {id: generate(), image: img}]);
+                        })
+                    }, 1500);
+                })
+            }else{
+                console.log('aucune photo prise')
+            }
+        })
+    }
+    const removePicture = (picture) => {
+        console.log("l'image "+picture+" a été enlevé")
+    }
     const handlePushEvent =() => {
         const nameError = validatorInput(name.value,'le nom du promoteur ne peut etre vide')
         const whereError = validatorInput(where.value, 'vous devez indiquer un lieu')
@@ -158,9 +142,9 @@ export default function EditEvent({route, navigation}) {
         const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
         const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
         if (nameError || whereError || DescriptionError || dateDebutError || dateFinError || nameEventError) {
-          setName({ ...name, error: nameError })
-          setWhere({ ...where, error: whereError })
-          setDescription({ ...description, error: DescriptionError })
+            setName({ ...name, error: nameError })
+            setWhere({ ...where, error: whereError })
+            setDescription({ ...description, error: DescriptionError })
           setDateDebutString({ ...dateDebut, error: dateDebutError })
           setDateFinString({ ...dateFin, error: dateFinError })
           setNameEvent({ ...nameEvent, error: nameEventError })
@@ -174,7 +158,8 @@ export default function EditEvent({route, navigation}) {
                     Lieu: where.value,
                     dateDebut: dateDebutString.value,
                     dateFin: dateFinString.value,
-                    Description: description.value
+                    Description: description.value,
+                    Images: galerieUpload
                 },"l'évènement a bien été enregistré",IdPromoteur,'evenement')
                 navigation.goBack()
             }else{
@@ -185,7 +170,8 @@ export default function EditEvent({route, navigation}) {
                     Lieu: where.value,
                     dateDebut: dateDebutString.value,
                     dateFin: dateFinString.value,
-                    Description: description.value
+                    Description: description.value,
+                    Images: galerieUpload
                 },"les modifications apportées ont été enregistré",IdPromoteur,'evenement',IdEvenement)
             }
         }
@@ -282,10 +268,10 @@ export default function EditEvent({route, navigation}) {
                             <Text style={styles.textGalerie}>Galerie</Text>
                         </View>
                         <View style={styles.pickerPicture}>
-                            <Button style={styles.pickerPictureButton} mode="outlined" onPress={() => { imagePicker('Images_evenement/', "l'image selectionnée a été ajouter") }}>+ Ajouter une Image</Button>
+                            <Button style={styles.pickerPictureButton} mode="outlined" onPress={() => { addPictureEvent() }}>+ Ajouter une Image</Button>
                         </View>
                     </View>
-                    {DATA.length==0? null :
+                    {galerie.length==0? null :
                     <Animated.View style={styles.carouselSlide}>
                         <AnimatedFlatList 
                             scrollEventThrottle={16}
@@ -295,10 +281,10 @@ export default function EditEvent({route, navigation}) {
                             disableScrollViewPanResponder={true}
                             snapToAlignment={'center'}
                             horizontal={true}
-                            data={DATA}
+                            data={galerie}
                             renderItem={({item, index})=>{
                                 return(
-                                    <Item index={index} scrollx={scrollx} lastIndex={DATA.length-1}/>
+                                    <Item data={item} index={index} scrollx={scrollx} lastIndex={galerie.length-1}/>
                                 )
                             }}
                             keyExtractor={(item)=>item.id}
