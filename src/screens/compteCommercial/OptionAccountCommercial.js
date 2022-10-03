@@ -103,29 +103,7 @@ export default function OptionAccountCommercial() {
                 <Separator />
                 <View style={styles.action}>
                 <FontAwesome name="phone" color="#00A6DB" size={20} />
-                {/* <TextInput
-                    placeholder="Numéro de telephone"
-                    placeholderTextColor="#666666"
-                    autoCorrect={false}
-                    // value={userData ? userData.fname : ''}
-                    // onChangeText={(txt) => setUserData({...userData, fname: txt})}
-                    style={styles.textInput}
-                />
-                <PhoneInput
-            // ref={phoneInput}
-            // defaultValue={value}
-            defaultCode="DM"
-            layout="first"
-            onChangeText={(text) => {
-              setValue(text);
-            }}
-            onChangeFormattedText={(text) => {
-              setFormattedValue(text);
-            }}
-            withDarkTheme
-            withShadow
-            autoFocus
-          /> */}
+                
                 </View>
                 <Separator />
                 <Button

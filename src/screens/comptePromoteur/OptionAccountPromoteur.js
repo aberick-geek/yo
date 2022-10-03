@@ -35,58 +35,82 @@ import storage from '@firebase/storage';
       </Pressable>
     );
   }
-  const EditProfileScreen = () => {
-    // const {user, logout} = useContext(AuthContext);
-    const [image, setImage] = useState(null);
-    const [uploading, setUploading] = useState(false);
-    const [transferred, setTransferred] = useState(0);
-    const [userData, setUserData] = useState(null);
-  
-    const getUser = async() => {
-      const currentUser = await firestore()
-      .collection('users')
-      .doc(user.uid)
-      .get()
-      .then((documentSnapshot) => {
-        if( documentSnapshot.exists ) {
-          console.log('User Data', documentSnapshot.data());
-          setUserData(documentSnapshot.data());
-        }
-      })
-    }}
-  const handleUpdate = async() => {
-    firestore()
-    .collection('users')
-    .doc(user.uid)
-    .update({
-      fname: userData.fname,
-      lname: userData.lname,
-      about: userData.about,
-      phone: userData.phone,
-      country: userData.country,
-      city: userData.city,
-      userImg: imgUrl,
-    })
-    .then(() => {
-      console.log('User Updated!');
-      Alert.alert(
-        'Profile Updated!',
-        'Your profile has been updated successfully.'
-      );
-    })
-  }
+//   const handleDelete =() => {
+//     auth
+//        signInWithEmailAndPassword(auth, email.value, password.value)
+//       .then(userCredentials => {
+// 	firebase.database().ref('/users').child(user.uid).remove();
+//         return user.delete();
+//    });
+// }
+export default function OptionAccountPromoteur({route, navigation}) {
+  const IdPromoteur = route.params.Id
+  const [socialname, setsocialname] = useState({ value: '', error: '' })
+  const [RCCM, setRCCM] = useState({ value: '', error:''})
+  const [name, setName] = useState({ value: '', error: '' })
+  const [email, setEmail] = useState({ value: '', error: '' })
+  const [password, setPassword] = useState({ value: '', error: '' })
+  const [loading, setLoading] = useState(false)
 
-  const handleDelete =() => {
-    auth
-       signInWithEmailAndPassword(auth, email.value, password.value)
-      .then(userCredentials => {
-	firebase.database().ref('/users').child(user.uid).remove();
-        return user.delete();
-   });
-}
-export default function OptionAccountPromoteur({route}) {
-  useEffect(()=>{
-    console.log(route.params.Id)
+  const handleUpdate =() => {
+  const socialnameError = socialnameValidator(socialname.value)
+  const nameError = nameValidator(name.value)
+  const emailError = emailValidator(email.value)
+  const passwordError = passwordValidator(password.value)
+  if (emailError || passwordError || nameError || socialnameError) {
+    console.log("Envoie")
+    setName({ ...name, error: nameError })
+    setEmail({ ...email, error: emailError })
+    setPassword({ ...password, error: passwordError })
+    setsocialname({ ...socialname, error: socialnameError })
+    console.log(error)
+    return
+  }else{
+    updateDocId(db,'Promoteurs', IdPromoteur, {
+              Date_Creation: new Date().toUTCString(),
+              Email: email.value,
+              Nom: name.value,
+              Nom_Entreprise: socialname.value,
+              Password: password.value,
+              RCCM: RCCM.value,
+          },"Les informations ont été mises à jour",)
+          navigation.goBack()
+  }}
+  // const handleUpdate = async(IdPromoteur) => {
+  //   firestore()
+  //   .collection('Promoteurs')
+  //   .doc("IdPromoteur")
+  //   .update({
+  //     Date_Creation: new Date().toUTCString(),
+  //     Email: email.value,
+  //     Nom: name.value,
+  //     Nom_Entreprise: socialname.value,
+  //     Password: password.value,
+  //     RCCM: RCCM.value,
+  //   })
+  //   .then(() => {
+  //     console.log('User Updated!');
+  //     Alert.alert(
+  //       'Profile Updated!',
+  //       'Your profile has been updated successfully.'
+  //     );
+  //   }).catch((error)=>{console.log(error)})
+  // }
+    
+  useEffect(()=> { 
+    selectDoc(db,'Promoteurs',IdPromoteur).then(
+        (result)=>{
+            setsocialname({value: result.Nom_Entreprise, error:''})
+            setName({value: result.Nom, error:''})
+            setRCCM({value: result.RCCM, error:''})
+            setEmail({value: result.Email, error:''})
+            setPassword({value: result.Password, error:''})
+            setLoading(true)
+            return result
+            console.log(result)
+        }
+    ).catch((error)=>{console.log(error)})
+    console.log(IdPromoteur)
   },[])
     return(
         <SafeAreaView >
