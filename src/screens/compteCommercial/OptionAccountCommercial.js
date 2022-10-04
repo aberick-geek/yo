@@ -7,6 +7,7 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import firestore from '@firebase/firestore';
 import PhoneInput from "react-native-phone-number-input";
 import storage from '@firebase/storage';
+import { updateDocument } from "../../helpers/request";
 
 export  function Button(props) {
   const { onPress, title = 'Save' } = props;
@@ -49,7 +50,7 @@ export default function OptionAccountCommercial() {
       console.log(error)
       return
     }else{
-      updateDocId(db,'Commercial', IdCommercial, {
+      updateDocument(db,'Commercial', IdCommercial, {
                 Date_Creation: new Date().toUTCString(),
                 Email: email.value,
                 Nom: name.value,

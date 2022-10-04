@@ -150,7 +150,7 @@ export default function MainUsers({navigation, route}) {
                         </View>
                         <View style={styles.bottomBody}>
                             <TextInput
-                                label="Numero du commercial"
+                                label="Email du commercial"
                                 style={styles.inputText}
                                 blurOnSubmit={true}
                                 value = {emailCommercial.value}

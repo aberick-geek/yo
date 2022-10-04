@@ -5,7 +5,7 @@ import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import React, {useEffect, useContext, useState, } from 'react';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import firestore from '@firebase/firestore';
-import { insertSubDoc, selectDoc, updateSubDoc , updateDocId} from '../../helpers/request';
+import { insertSubDoc, selectDoc, updateSubDoc , updateDocId, updateDocument} from '../../helpers/request';
 import { emailValidator } from '../../helpers/emailValidator'
 import { passwordValidator } from '../../helpers/passwordValidator'
 import { nameValidator } from '../../helpers/nameValidator'
@@ -51,6 +51,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
   const [email, setEmail] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
   const [loading, setLoading] = useState(false)
+  const [mainProfil, setmainProfil] = useState("")
 
   const handleUpdate =() => {
   const socialnameError = socialnameValidator(socialname.value)
@@ -66,7 +67,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
     console.log(error)
     return
   }else{
-    updateDocId(db,'Promoteurs', IdPromoteur, {
+    updateDocument(db,'Promoteurs', IdPromoteur, {
               Date_Creation: new Date().toUTCString(),
               Email: email.value,
               Nom: name.value,
@@ -105,6 +106,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
             setRCCM({value: result.RCCM, error:''})
             setEmail({value: result.Email, error:''})
             setPassword({value: result.Password, error:''})
+            setmainProfil(result.Profil)
             setLoading(true)
             return result
             console.log(result)
@@ -119,7 +121,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
             contentContainerStyle={styles.scrollView}>
               <Image
                 style={styles.userImg}
-                source={require('../../assets/user.jpg')}
+                source={{uri: mainProfil}}
               />
                 <Ionicons name={'cogs'} color={'#00A6DB'} style={{alignSelf: 'center'}} size={30} />
                 <Text style={styles.userName}>Géneral</Text>

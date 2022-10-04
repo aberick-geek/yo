@@ -48,12 +48,16 @@ export default function MainPromoteurEvent({ route }) {
             <TouchableOpacity
               onPress={() => {
                 imagePicker('profils/','Votre profil a été mise a jour').then((image)=>{
+                  setProfil(image)
                   if(image){
-                    getDownloadURL(image).then((img)=>{
-                      updateDocument(db,'Promoteurs',IDPromoteur,{Profil: img},'votre Profil a bien été mise a jour').then(()=>{
-                        setProfil(img)
+                    setTimeout(() => {
+                      getDownloadURL(image).then((img)=>{
+                        console.log(img)
+                        updateDocument(db,'Promoteurs',IDPromoteur,{Profil: img},'votre Profil a bien été mise a jour').then(()=>{
+                          setProfil(img)
+                        })
                       })
-                    })
+                    }, 1500);
                   }else{
                     console.log('aucune image selectionné')
                   }
