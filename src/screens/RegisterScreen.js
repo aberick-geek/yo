@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { View, StyleSheet, TouchableOpacity, Alert } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, Alert, Platform } from 'react-native'
 import { Text } from 'react-native-paper'
 import Background from '../components/Background'
 import Header from '../components/Header'
@@ -15,6 +15,7 @@ import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "fire
 import {auth} from '../config/firebase';
 import { collection, addDoc, getDocs, getDoc, where, query } from "firebase/firestore"; 
 import { db } from '../config/firebase';
+import { phoneValidator } from '../helpers/phoneValidator'
 
 export default function RegisterScreen({ navigation }) {
   const [socialname, setsocialname] = useState({ value: '', error: '' })
@@ -22,6 +23,7 @@ export default function RegisterScreen({ navigation }) {
   const [name, setName] = useState({ value: '', error: '' })
   const [email, setEmail] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
+  const [phone, setPhone] = useState({ value: '', error: '' })
 
   const handleSignUp = async () => {
     const date = new Date()
@@ -30,12 +32,14 @@ export default function RegisterScreen({ navigation }) {
     const emailError = emailValidator(email.value)
     const passwordError = passwordValidator(password.value)
     const RCCMError = socialnameValidator(RCCM.value)
-    if (emailError || passwordError || RCCMError || nameError) {
+    const phoneError = phoneValidator(phone.value)
+    if (emailError || passwordError || RCCMError || nameError || phoneError) {
       setName({ ...name, error: nameError })
       setEmail({ ...email, error: emailError })
       setPassword({ ...password, error: passwordError })
       setsocialname({ ...socialname, error: socialnameError })
       setRCCM({ ...RCCM, error: RCCMError })
+      setPhone({...phone, error: phoneError})
       return
     }
     const q = query(collection(db, "Promoteurs"), where("Email", "==", email.value));
@@ -46,17 +50,22 @@ export default function RegisterScreen({ navigation }) {
       createUserWithEmailAndPassword(auth, email.value, password.value)
         .finally(async userCredentials => {
           const IdPromoteur = await addDoc(collection(db, "Promoteurs"), {
-            Date_Creation: date,
+            Date_Creation: date.toUTCString(),
             Email:email?.value,
             Nom:name?.value,
             Nom_Entreprise:socialname?.value,
             Password:password?.value,
             RCCM:RCCM?.value,
+            Numero: phone?.value,
+            status: "en attente de validation",
             Profil: 'https://firebasestorage.googleapis.com/v0/b/database-projet-yo.appspot.com/o/profils%2Fe832a81a-398a-4382-97cd-32fee95ff09d.png?alt=media&token=a2a93f20-bb91-4c00-ac68-a8a82dba99b2'
-          }).then(console.log('vous etes connecté'))
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'Dashboard', params: {id: IdPromoteur.id} }],
+          }).then((doc)=>{
+            Alert.alert(" Votre compte a bien été enregistré ","vous serrez en mesure de publier des évènements lorsque votre de compte serra validé. vous allez etre notifier par mail pour tous changement qui surviendra")
+            navigation.reset({
+              index: 0,
+              routes: [{ name: 'Dashboard', params: {id: doc.id} }],
+            })
+            return doc
           }).catch((error) => Alert.alert(error))
         })
     }else{
@@ -101,6 +110,14 @@ export default function RegisterScreen({ navigation }) {
         inlineImageLeft='user'
 
       />
+      <TextInput
+        label="Numéro de telephone"
+        value={phone.value}
+        onChangeText={(text) => setPhone({value: text, error: ''})}
+        keyboardType={'numeric'}
+        error={!!phone.error}
+        errorText={phone.error}
+    />
     <TextInput
         label="Nom de l'entreprise"
         returnKeyType="next"
@@ -132,11 +149,10 @@ export default function RegisterScreen({ navigation }) {
       <Button
       mode="contained"
       onPress={handleSignUp}
-      style={{ marginTop: 24 }}
+      style={{ marginTop: Platform.OS === 'ios' ? 24 : 10}}
       >
     INSCRIPTION
-    </Button>
-         
+    </Button> 
         <View style={styles.row}>
           <Text>Vous avez déjà un compte ?</Text>
         <TouchableOpacity onPress={() => navigation.replace('LoginScreen')}>

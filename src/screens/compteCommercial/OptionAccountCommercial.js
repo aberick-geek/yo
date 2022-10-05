@@ -85,7 +85,7 @@ export default function OptionAccountCommercial() {
                     placeholderTextColor="#666666"
                     autoCorrect={false}
                     value={Password.value}
-                      onChangeText={(text) => setPassword({ value: text, error: '' })}
+                    onChangeText={(text) => setPassword({ value: text, error: '' })}
                     style={styles.textInput}
                 />
                 </View>
@@ -97,7 +97,7 @@ export default function OptionAccountCommercial() {
                     placeholderTextColor="#666666"
                     autoCorrect={false}
                     value={email.value}
-                      onChangeText={(text) => setEmail({ value: text, error: '' })}
+                    onChangeText={(text) => setEmail({ value: text, error: '' })}
                     style={styles.textInput}
                 />
                 </View>

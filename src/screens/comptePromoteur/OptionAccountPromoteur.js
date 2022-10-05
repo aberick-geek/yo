@@ -10,7 +10,8 @@ import { emailValidator } from '../../helpers/emailValidator'
 import { passwordValidator } from '../../helpers/passwordValidator'
 import { nameValidator } from '../../helpers/nameValidator'
 import { socialnameValidator } from '../../helpers/socialnameValidator'
-import PhoneInput from "react-native-phone-number-input";
+import { phoneValidator } from '../../helpers/phoneValidator'
+import { useNavigation } from '@react-navigation/native'
 import { db } from '../../config/firebase'
 import Loading from "../../components/loading";
 import storage from '@firebase/storage';
@@ -22,9 +23,9 @@ import storage from '@firebase/storage';
   export  function Button(props) {
     const { onPress, title = 'Save' } = props;
     return (
-      <Pressable style={styles.button} onPress={onPress}>
+      <TouchableOpacity style={styles.button} onPress={onPress}>
         <Text style={styles.text}>{title}</Text>
-      </Pressable>
+      </TouchableOpacity>
     );
   }
   export  function Buttonn2(props) {
@@ -49,33 +50,70 @@ export default function OptionAccountPromoteur({route, navigation}) {
   const [RCCM, setRCCM] = useState({ value: '', error:''})
   const [name, setName] = useState({ value: '', error: '' })
   const [email, setEmail] = useState({ value: '', error: '' })
+  const [phone, setPhone] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
   const [loading, setLoading] = useState(false)
-  const [mainProfil, setmainProfil] = useState("")
+  const [mainProfil, setmainProfil] = useState("https://firebasestorage.googleapis.com/v0/b/database-projet-yo.appspot.com/o/profils%2Fe832a81a-398a-4382-97cd-32fee95ff09d.png?alt=media&token=a2a93f20-bb91-4c00-ac68-a8a82dba99b2")
+  const [profilLoading, setProfilLoading] = useState(true)
+
+  const navigateur = useNavigation()
+  navigateur.setOptions({
+    headerRight: () => (
+      <View> 
+        <TouchableOpacity style={{ width:30, marginTop: Platform.OS === 'android' ? 5 : 5, marginRight: Platform.OS === 'android' ? 15 : 5}} onPress={()=> 
+          {
+            Alert.alert("Vous allez sortir de l'application", "Voulez vous vraiment vous  déconnecter ?", [
+              {
+                text: 'Non',
+                style: 'cancel',
+              },
+              { text: 'Oui', onPress: () => navigateur.reset({
+                  index: 0,
+                  routes: [{ name: 'StartScreen' }],
+                })
+            },
+            ])
+          }
+          }>
+            <Ionicons name={'sign-out-alt'} color={'#00A6DB'} style={{alignSelf: 'flex-end'}} size={22} />
+          </TouchableOpacity>
+      </View>
+    ),
+  })
 
   const handleUpdate =() => {
   const socialnameError = socialnameValidator(socialname.value)
   const nameError = nameValidator(name.value)
   const emailError = emailValidator(email.value)
   const passwordError = passwordValidator(password.value)
-  if (emailError || passwordError || nameError || socialnameError) {
-    console.log("Envoie")
+  const phoneError = phoneValidator(phone.value)
+  if (emailError || passwordError || nameError || socialnameError || phoneError) {
     setName({ ...name, error: nameError })
     setEmail({ ...email, error: emailError })
     setPassword({ ...password, error: passwordError })
     setsocialname({ ...socialname, error: socialnameError })
-    console.log(error)
+    setPhone({...phone, error: phoneError})
     return
   }else{
-    updateDocument(db,'Promoteurs', IdPromoteur, {
-              Date_Creation: new Date().toUTCString(),
-              Email: email.value,
-              Nom: name.value,
-              Nom_Entreprise: socialname.value,
-              Password: password.value,
-              RCCM: RCCM.value,
-          },"Les informations ont été mises à jour",)
-          navigation.goBack()
+    Alert.alert("Toutes les modifications apportées seront enregisté", "Voulez vous vraiment enregistré ces modifcations ?", [
+      {
+        text: 'Non',
+        style: 'cancel',
+      },
+      { text: 'Oui', onPress: () => {
+          updateDocument(db,'Promoteurs', IdPromoteur, {
+            Date_Creation: new Date().toUTCString(),
+            Email: email.value,
+            Nom: name.value,
+            Nom_Entreprise: socialname.value,
+            Password: password.value,
+            RCCM: RCCM.value,
+            Numero: phone.value
+        },"Les informations ont été mises à jour",)
+        navigation.goBack()
+        }
+      },
+    ])
   }}
   // const handleUpdate = async(IdPromoteur) => {
   //   firestore()
@@ -99,6 +137,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
   // }
     
   useEffect(()=> { 
+    setProfilLoading(true)
     selectDoc(db,'Promoteurs',IdPromoteur).then(
         (result)=>{
             setsocialname({value: result.Nom_Entreprise, error:''})
@@ -106,23 +145,28 @@ export default function OptionAccountPromoteur({route, navigation}) {
             setRCCM({value: result.RCCM, error:''})
             setEmail({value: result.Email, error:''})
             setPassword({value: result.Password, error:''})
-            setmainProfil(result.Profil)
+            setPhone({value: result.Numero, error: ''})
             setLoading(true)
+            setmainProfil(result.Profil)
+            setProfilLoading(false)
             return result
-            console.log(result)
         }
     ).catch((error)=>{console.log(error)})
-    console.log(IdPromoteur)
   },[])
     return(
         <SafeAreaView >
             <ScrollView style={styles.scrollView}>
             <View style={styles.container}
             contentContainerStyle={styles.scrollView}>
-              <Image
+              {profilLoading ?
+              (<View style={styles.profilLoading}>
+                <Loading />
+              </View>) :
+                <Image
                 style={styles.userImg}
                 source={{uri: mainProfil}}
-              />
+                />
+              }
                 <Ionicons name={'cogs'} color={'#00A6DB'} style={{alignSelf: 'center'}} size={30} />
                 <Text style={styles.userName}>Géneral</Text>
                 {loading ?
@@ -161,8 +205,6 @@ export default function OptionAccountPromoteur({route, navigation}) {
                       onChangeText={(text) => setRCCM({ value: text, error: '' })}
                       style={styles.textInput}
                       autoCapitalize
-                      editable="false"
-                      maxLength="30"
                   />
                   </View>
                   <Separator />
@@ -194,30 +236,16 @@ export default function OptionAccountPromoteur({route, navigation}) {
                 <Separator />
                 <View style={styles.action}>
                 <FontAwesome name="phone" color="#00A6DB" size={20} />
-                {/* <TextInput
+                <TextInput
                     placeholder="Numéro de telephone"
                     placeholderTextColor="#666666"
                     autoCorrect={false}
-                    // value={userData ? userData.fname : ''}
-                    // onChangeText={(txt) => setUserData({...userData, fname: txt})}
+                    value={phone.value}
+                    onChangeText={(text) => setPhone({value: text, error: ''})}
+                    keyboardType={'numeric'}
                     style={styles.textInput}
-                /> */}
+                />
                 </View>
-                {/* <PhoneInput
-                    // ref={phoneInput}
-                    // defaultValue={value}
-                    defaultCode="DM"
-                    layout="first"
-                    onChangeText={(text) => {
-                      setValue(text);
-                    }}
-                    onChangeFormattedText={(text) => {
-                      setFormattedValue(text);
-                    }}
-                    withDarkTheme
-                    withShadow
-                    autoFocus
-                /> */}
                 </View>):
                 <Loading/>
                 }
@@ -275,20 +303,20 @@ const styles = StyleSheet.create({
     },
     action: {
         flexDirection: 'row',
-        marginTop: 10,
-        marginBottom: 10,
+        marginTop: Platform.OS === 'ios' ? 10: 5,
+        marginBottom: Platform.OS === 'ios' ? 10: 5,
         borderBottomWidth: 1,
         borderBottomColor: '#f2f2f2',
         paddingBottom: 5,
       },
       textInput: {
         flex: 1,
-        marginTop: Platform.OS === 'ios' ? 0 : -12,
+        marginTop: Platform.OS === 'ios' ? 0 : 0,
         paddingLeft: 10,
         color: '#333333',
       },
       separator: {
-        marginVertical: 8,
+        marginBottom: Platform.OS === 'android'? 8:  8,
         borderBottomColor: '#737373',
         borderBottomWidth: StyleSheet.hairlineWidth,
       },
@@ -317,4 +345,7 @@ const styles = StyleSheet.create({
         letterSpacing: 0.25,
         color: 'white',
       },
+      profilLoading: {
+        height:80
+      }
   })

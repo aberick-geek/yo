@@ -19,42 +19,8 @@ import { upload } from '../../../helpers/uploadePicture'
 const AnimatedFlatList = Animated.createAnimatedComponent(FlatList)
 const SRC_WIDTH = Dimensions.get('window').width
 const CARD_LENGTH = Platform.OS === 'ios' ? SRC_WIDTH*0.75 : SRC_WIDTH*0.8
-const SPACING = SRC_WIDTH*0.01
+const SPACING = SRC_WIDTH*0.02
 const SIDECARD_LENGTH = Platform.OS === 'ios' ? (SRC_WIDTH*0.07)/2 : (SRC_WIDTH*0.09)/2
-
-function Item({index, data, scrollx, lastIndex}){
-
-    const size = useSharedValue(0.8)
-
-    const inputRange = [
-        (index-1)*CARD_LENGTH,
-        index*CARD_LENGTH,
-        (index+1)*CARD_LENGTH
-    ]
-
-    size.value = interpolate(
-        scrollx,
-        inputRange,
-        [0.75, 1, 0.75],
-        Extrapolate.CLAMP,
-    )
-    
-    return(
-        <Animated.View style={[styles.Item, {
-            marginLeft: index== 0 ? SIDECARD_LENGTH : SPACING,
-            marginRight: index== lastIndex? SIDECARD_LENGTH : SPACING,
-        }]}>
-            <Image 
-                transition={true}
-                source={{uri: data.img}}
-                style={styles.ItemImage}
-            />
-            <TouchableOpacity onPress={()=>removePicture(data.id)}>
-                <Ionicons style={styles.deletePicture} name='times' color={'black'} size={22}/>
-            </TouchableOpacity>
-        </Animated.View>
-    )
-}
 
 export default function EditEvent({route, navigation}) {
     const [loading, setLoading] = useState(true)
@@ -73,7 +39,7 @@ export default function EditEvent({route, navigation}) {
     const [isDatePickerVisibleFin, setDatePickerVisibilityFin] = useState(false)
     const [scrollx, setScrollx]=useState(0)
     const [galerie, setGalerie]=useState([])
-    const [galerieUpload, setGalerieUpload]=useState([])
+    const [imageLoad, setImageLoad]=useState(false)
     useEffect(()=> {
         if(ability){
         selectSubDoc(db,'Promoteurs', "l'évènement a bien été chargé",IdPromoteur,'evenement',IdEvenement).then(
@@ -85,6 +51,9 @@ export default function EditEvent({route, navigation}) {
                 setDateDebutString({value: result.dateDebut, error:''})
                 setDateFinString({value: result.dateFin, error:''})
                 setLoading(false)
+                setImageLoad(true)
+                setGalerie(result.Images)
+                setImageLoad(false)
                 return result
             }
         ).catch((error)=>{console.log(error)})
@@ -119,12 +88,9 @@ export default function EditEvent({route, navigation}) {
         imagesPicker().then((pick)=>{
             if(pick){
                 upload('Images_evenement/',pick,"l'images a bien été ajuter a la galerie").then((picture)=>{
-                    setGalerie(galerie => [...galerie, {id: generate(), img: pick}]);
-                    setTimeout(() => {
-                        getDownloadURL(picture).then((img)=>{
-                        setGalerieUpload(galerieUpload => [...galerieUpload, {id: generate(), image: img}]);
-                        })
-                    }, 1500);
+                    getDownloadURL(picture.ref).then((img)=>{
+                        setGalerie(galerie => [...galerie, {id: generate(), image: img}]);
+                    })
                 })
             }else{
                 console.log('aucune photo prise')
@@ -132,7 +98,7 @@ export default function EditEvent({route, navigation}) {
         })
     }
     const removePicture = (picture) => {
-        console.log("l'image "+picture+" a été enlevé")
+        setGalerie(galerie.filter(image => image !== picture))
     }
     const handlePushEvent =() => {
         const nameError = validatorInput(name.value,'le nom du promoteur ne peut etre vide')
@@ -159,7 +125,7 @@ export default function EditEvent({route, navigation}) {
                     dateDebut: dateDebutString.value,
                     dateFin: dateFinString.value,
                     Description: description.value,
-                    Images: galerieUpload
+                    Images: galerie
                 },"l'évènement a bien été enregistré",IdPromoteur,'evenement')
                 navigation.goBack()
             }else{
@@ -171,7 +137,7 @@ export default function EditEvent({route, navigation}) {
                     dateDebut: dateDebutString.value,
                     dateFin: dateFinString.value,
                     Description: description.value,
-                    Images: galerieUpload
+                    Images: galerie
                 },"les modifications apportées ont été enregistré",IdPromoteur,'evenement',IdEvenement)
             }
         }
@@ -271,28 +237,50 @@ export default function EditEvent({route, navigation}) {
                             <Button style={styles.pickerPictureButton} mode="outlined" onPress={() => { addPictureEvent() }}>+ Ajouter une Image</Button>
                         </View>
                     </View>
-                    {galerie.length==0? null :
-                    <Animated.View style={styles.carouselSlide}>
-                        <AnimatedFlatList 
-                            scrollEventThrottle={16}
-                            showsHorizontalScrollIndicator={false}
-                            decelerationRate={0.8}
-                            disableIntervalMomentum={true}
-                            disableScrollViewPanResponder={true}
-                            snapToAlignment={'center'}
-                            horizontal={true}
-                            data={galerie}
-                            renderItem={({item, index})=>{
-                                return(
-                                    <Item data={item} index={index} scrollx={scrollx} lastIndex={galerie.length-1}/>
-                                )
-                            }}
-                            keyExtractor={(item)=>item.id}
-                            onScroll={(event)=> {
-                                setScrollx(event.nativeEvent.contentOffset.x)
-                            }}
-                        />
-                    </Animated.View>}
+                    <View>
+                        {imageLoad ? 
+                        (<View style={styles.imageLoading}>
+                            <Loading />
+                        </View>):
+                        <View>
+                            {galerie.length==0? null :
+                            <Animated.View style={styles.carouselSlide}>
+                                <AnimatedFlatList 
+                                    scrollEventThrottle={16}
+                                    showsHorizontalScrollIndicator={false}
+                                    decelerationRate={0.8}
+                                    disableIntervalMomentum={true}
+                                    disableScrollViewPanResponder={true}
+                                    snapToAlignment={'center'}
+                                    horizontal={true}
+                                    data={galerie}
+                                    renderItem={({item, index})=>{
+                                        return(
+                                            <Animated.View style={[styles.Item, {
+                                                marginLeft: index== 0 ? SIDECARD_LENGTH : SPACING,
+                                            }]}>
+                                                <Image 
+                                                    transition={true}
+                                                    source={{uri: item.image}}
+                                                    style={styles.ItemImage}
+                                                />
+                                                <TouchableOpacity onPress={()=>removePicture(item)}>
+                                                    <View style={styles.deletePicture}>
+                                                        <Ionicons name='times' color={'black'} size={22}/>
+                                                    </View>
+                                                </TouchableOpacity>
+                                            </Animated.View>
+                                        )
+                                    }}
+                                    keyExtractor={(item)=>item.id}
+                                    onScroll={(event)=> {
+                                        setScrollx(event.nativeEvent.contentOffset.x)
+                                    }}
+                                />
+                            </Animated.View>}
+                        </View>
+                        }
+                    </View>
                 </View>
                 <View style={styles.pushButton}>
                     <Button mode="contained" onPress={() => { handlePushEvent() }}>
@@ -379,5 +367,10 @@ const styles = StyleSheet.create({
         bottom: 15,
         right: 15,
         padding: 5,
+        backgroundColor: 'white',
+        borderRadius: 7
+    },
+    imageLoading: {
+        height: 200
     }
 })

@@ -6,7 +6,8 @@ import Ionicons from 'react-native-vector-icons/Ionicons'
 import { useNavigation } from '@react-navigation/native'
 import { theme } from '../../core/theme'
 import { EditEvent, Scanner, Statistiques, MainUsers } from './OfficePromoteur'
-import { imagePicker } from "../../helpers/ImagePicker";
+import { imagesPicker } from '../../helpers/imagesPicker'
+import { upload } from '../../helpers/uploadePicture'
 import { selectDoc, updateDocument } from '../../helpers/request'
 import { db, getDownloadURL } from '../../config/firebase'
 import Loading from '../../components/loading'
@@ -47,18 +48,16 @@ export default function MainPromoteurEvent({ route }) {
             />
             <TouchableOpacity
               onPress={() => {
-                imagePicker('profils/','Votre profil a été mise a jour').then((image)=>{
-                  setProfil(image)
+                imagesPicker('profils/','Votre profil a été mise a jour').then((image)=>{
                   if(image){
-                    setTimeout(() => {
-                      getDownloadURL(image).then((img)=>{
-                        console.log(img)
+                    upload('Profils/',image,"l'images a bien été ajuter a la galerie").then((picture)=>{
+                      getDownloadURL(picture.ref).then((img)=>{
                         updateDocument(db,'Promoteurs',IDPromoteur,{Profil: img},'votre Profil a bien été mise a jour').then(()=>{
-                          setProfil(img)
-                        })
+                        setProfil(img)
                       })
-                    }, 1500);
-                  }else{
+                    })
+                  })
+                } else{
                     console.log('aucune image selectionné')
                   }
                 }).catch((e)=>Alert.alert(e))
