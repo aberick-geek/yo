@@ -58,6 +58,9 @@ export default function RegisterScreen({ navigation }) {
             RCCM:RCCM?.value,
             Numero: phone?.value,
             status: "en attente de validation",
+            state: 'actif',
+            alertChange: true,
+            alertStatus: true,
             Profil: 'https://firebasestorage.googleapis.com/v0/b/database-projet-yo.appspot.com/o/profils%2Fe832a81a-398a-4382-97cd-32fee95ff09d.png?alt=media&token=a2a93f20-bb91-4c00-ac68-a8a82dba99b2'
           }).then((doc)=>{
             Alert.alert(" Votre compte a bien été enregistré ","vous serrez en mesure de publier des évènements lorsque votre de compte serra validé. vous allez etre notifier par mail pour tous changement qui surviendra")
@@ -68,19 +71,28 @@ export default function RegisterScreen({ navigation }) {
             return doc
           }).catch((error) => Alert.alert(error))
         })
-    }else{
-      console.log('salut')
-      Alert.alert("Cet utilisateur existe déja !", "Voulez vous vous connecter ?", [
-        {
-          text: 'Non',
-          onPress: () => console.log('Non Pressed'),
-          style: 'cancel',
-        },
-        { text: 'Oui', onPress: () => navigation.reset({
-          index: 0,
-          routes: [{ name: 'LoginScreen' }],
-        }) },
-      ])
+    }else if(querySnapshot.size == 1)
+    {
+      querySnapshot.forEach((doc)=>{
+        if(doc.data().state == 'actif'){
+          Alert.alert("Cet utilisateur existe déja !", "Voulez vous vous connecter ?", [
+            {
+              text: 'Non',
+              onPress: () => console.log('Non Pressed'),
+              style: 'cancel',
+            },
+            { text: 'Oui', onPress: () => navigation.reset({
+              index: 0,
+              routes: [{ name: 'LoginScreen' }],
+            }) },
+          ])
+        }else if(doc.data().state == 'supprimé'){
+          Alert.alert("ce compte a été supprimé aucun acces n'est autorisé")
+        }
+      })
+    }
+    else {
+      Alert.alert("cette adresse mail est suspect veuillez utilisé un autre pour pouvoir poursuivre l'inscription")
     }
   }
  

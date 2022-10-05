@@ -15,11 +15,13 @@ import {auth} from '../config/firebase';;
 import { collection, addDoc, query, where, getDocs } from "firebase/firestore"; 
 import { db } from '../config/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
+import { phoneValidator } from '../helpers/phoneValidator'
 
 export default function RegisterScreen({ navigation }) {
   const [name, setName] = useState({ value: '', error: '' })
   const [email, setEmail] = useState({ value: '', error: '' })
   const [password, setPassword] = useState({ value: '', error: '' })
+  const [phone, setPhone] = useState({ value: '', error: '' })
 
   const handleSignUp =async () => {
     const date = new Date()
@@ -27,16 +29,18 @@ export default function RegisterScreen({ navigation }) {
     const nameError = nameValidator(name.value)
     const emailError = emailValidator(email.value)
     const passwordError = passwordValidator(password.value)
+    const phoneError = phoneValidator(phone.value)
     //const RCCMError = socialnameValidator(RCCM.value)
-    if (emailError || passwordError || nameError) {
+    if (emailError || passwordError || nameError || phoneError) {
       setName({ ...name, error: nameError })
       setEmail({ ...email, error: emailError })
       setPassword({ ...password, error: passwordError })
+      setPhone({...phone, error: phoneError})
       //setsocialname({ ...socialname, error: socialnameError })
       //setRCCM({ ...RCCM, error: RCCMError })
       return
     }
-    const q = query(collection(db, "Promoteurs"), where("Email", "==", email.value));
+    const q = query(collection(db, "Commercial"), where("Email", "==", email.value));
     const querySnapshot = await getDocs(q);
     if(querySnapshot.size === 0 ) {
       auth
@@ -48,26 +52,38 @@ export default function RegisterScreen({ navigation }) {
             Nom:name?.value,
             //Nom_Entreprise:socialname?.value,
             Password:password?.value,
+            Numero: phone?.value,
             //RCCM:RCCM?.value,
-          }).then(console.log('vous etes connecté'))
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'DashboardCommercial', params: {id: IdCommercial.id} }],
+          }).then((doc)=>{
+            Alert.alert(" Votre compte a bien été enregistré "," vous pouvez dès a present joindre des évènements ")
+            navigation.reset({
+              index: 0,
+              routes: [{ name: 'DashboardCommercial', params: {id: doc.id} }],
+            })
+            return doc
           })
         })
-    }else{
-      console.log('salut')
-      Alert.alert("Cet utilisateur existe déja !", "Voulez vous vous connecter ?", [
-        {
-          text: 'Non',
-          onPress: () => console.log('Non Pressed'),
-          style: 'cancel',
-        },
-        { text: 'Oui', onPress: () => navigation.reset({
-          index: 0,
-          routes: [{ name: 'LoginScreenCommercial' }],
-        }) },
-      ])
+    }else if(querySnapshot.size === 1){
+      querySnapshot.forEach((doc)=>{
+        if(doc.data().state == 'actif'){
+          Alert.alert("Cet utilisateur existe déja !", "Voulez vous vous connecter ?", [
+            {
+              text: 'Non',
+              onPress: () => console.log('Non Pressed'),
+              style: 'cancel',
+            },
+            { text: 'Oui', onPress: () => navigation.reset({
+              index: 0,
+              routes: [{ name: 'LoginScreenCommercial' }],
+            }) },
+          ])
+        }else if(doc.data().state == 'supprimé'){
+          Alert.alert("ce compte a été supprimé aucun acces n'est autorisé")
+        }
+      })
+    }else
+    {
+      Alert.alert("cette adresse mail est suspect veuillez utilisé un autre pour pouvoir poursuivre l'inscription")
     }
     // const date = new Date()
     // // const socialnameError = socialnameValidator(socialname.value)
@@ -170,6 +186,14 @@ export default function RegisterScreen({ navigation }) {
         autoCompleteType="email"
         textContentType="emailAddress"
         keyboardType="email-address"
+      />
+      <TextInput
+        label="Numéro de telephone"
+        value={phone.value}
+        onChangeText={(text) => setPhone({value: text, error: ''})}
+        keyboardType={'numeric'}
+        error={!!phone.error}
+        errorText={phone.error}
       />
       <TextInput
         label="Mot de passe"

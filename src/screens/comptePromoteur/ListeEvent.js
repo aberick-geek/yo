@@ -9,7 +9,8 @@ import {
   TouchableOpacity,
   Platform,
   KeyboardAvoidingView,
-  ActivityIndicator
+  ActivityIndicator,
+  Alert
 } from 'react-native'
 import ListEmpty from '../../components/ListEmpty'
 import ListObject from '../../components/ListObject'
@@ -17,7 +18,7 @@ import Bottombutton from '../../components/Bottombutton'
 import Header from '../../components/Header'
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import { db } from '../../config/firebase'
-import { selectSubCol } from '../../helpers/request'
+import { selectDoc, selectSubCol, updateDocument } from '../../helpers/request'
 import { useIsFocused } from '@react-navigation/native';
 import Loading from '../../components/loading'
 
@@ -30,7 +31,7 @@ export default function ListeEvent({  route, navigation }) {
   useEffect(()=>{
     setLoading(true)
     const list = []
-    selectSubCol(db,'Promoteurs',IdPromoteur,"evenement").then(async (result)=> {
+    selectSubCol(db,'Promoteurs',IdPromoteur,"evenement").then((result)=> {
       result.forEach((elt, index)=> {
         list.push(elt[0])
         if(index === result.length - 1){
@@ -40,7 +41,53 @@ export default function ListeEvent({  route, navigation }) {
     )
     setLoading(false)
   })
-  },[isFocused])
+},[isFocused])
+  useEffect(()=>{
+    selectDoc(db,'Promoteurs',IdPromoteur).then((doc)=>{
+      if(doc.alertStatus){
+        switch (doc.status) {
+          case 'rejété':
+              Alert.alert('Information !!!',"Votre compte a été rejété pour : " + doc.motifReject , [
+                {
+                  text: 'ne plus afficher', onPress: () => {
+                    updateDocument(db,'Promoteurs',IdPromoteur,{alertStatus: false}, 'vous ne receverez plus cette notification')
+                  },
+                  style: 'cancel'
+                },
+                {
+                  text: 'Ok'
+                }
+              ])
+            break;
+          case 'en attente de validation':
+            Alert.alert('Information !!!',"Votre compte est encore en attente de validation n'hésiter pas a nous contacté au besoin " , [
+              {
+                text: 'ne plus afficher', onPress: () => {
+                  updateDocument(db,'Promoteurs',IdPromoteur,{alertStatus: false}, 'vous ne receverez plus cette notification')
+                },
+                style: 'cancel'
+              },
+              {
+                text: 'Ok'
+              }
+            ])
+          break
+          case 'validé':
+              Alert.alert('Information !!!', "Votre compte a été validé vous pouvez dés a present publier des évènements",[
+                {
+                  text: 'Compris', onPress: () => {
+                    updateDocument(db,'Promoteurs',IdPromoteur,{alertStatus: false}, "Cette notification ne s'affichera plus")
+                  }
+                }
+              ])
+            break
+          default:
+            console.log('situation inattendu')
+            break;
+        }
+      }
+    })
+  },[])
   
   const [dataFilter, setDataFilter] = useState(data)
   const search = (text) => {

@@ -31,19 +31,11 @@ import storage from '@firebase/storage';
   export  function Buttonn2(props) {
     const { onPress, title = 'Save' } = props;
     return (
-      <Pressable style={styles.buttonn2} onPress={onPress}>
+      <TouchableOpacity style={styles.buttonn2} onPress={onPress}>
         <Text style={styles.text}>{title}</Text>
-      </Pressable>
+      </TouchableOpacity>
     );
   }
-//   const handleDelete =() => {
-//     auth
-//        signInWithEmailAndPassword(auth, email.value, password.value)
-//       .then(userCredentials => {
-// 	firebase.database().ref('/users').child(user.uid).remove();
-//         return user.delete();
-//    });
-// }
 export default function OptionAccountPromoteur({route, navigation}) {
   const IdPromoteur = route.params.Id
   const [socialname, setsocialname] = useState({ value: '', error: '' })
@@ -55,11 +47,12 @@ export default function OptionAccountPromoteur({route, navigation}) {
   const [loading, setLoading] = useState(false)
   const [mainProfil, setmainProfil] = useState("https://firebasestorage.googleapis.com/v0/b/database-projet-yo.appspot.com/o/profils%2Fe832a81a-398a-4382-97cd-32fee95ff09d.png?alt=media&token=a2a93f20-bb91-4c00-ac68-a8a82dba99b2")
   const [profilLoading, setProfilLoading] = useState(true)
+  const [disabled, setDisabled] = useState(true)
 
   const navigateur = useNavigation()
   navigateur.setOptions({
     headerRight: () => (
-      <View> 
+      <View>
         <TouchableOpacity style={{ width:30, marginTop: Platform.OS === 'android' ? 5 : 5, marginRight: Platform.OS === 'android' ? 15 : 5}} onPress={()=> 
           {
             Alert.alert("Vous allez sortir de l'application", "Voulez vous vraiment vous  déconnecter ?", [
@@ -95,7 +88,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
     setPhone({...phone, error: phoneError})
     return
   }else{
-    Alert.alert("Toutes les modifications apportées seront enregisté", "Voulez vous vraiment enregistré ces modifcations ?", [
+    Alert.alert("Attention !!!", "Toutes les modifications apportées seront enregisté Voulez vous vraiment enregistré ces modifcations ?", [
       {
         text: 'Non',
         style: 'cancel',
@@ -115,26 +108,38 @@ export default function OptionAccountPromoteur({route, navigation}) {
       },
     ])
   }}
-  // const handleUpdate = async(IdPromoteur) => {
-  //   firestore()
-  //   .collection('Promoteurs')
-  //   .doc("IdPromoteur")
-  //   .update({
-  //     Date_Creation: new Date().toUTCString(),
-  //     Email: email.value,
-  //     Nom: name.value,
-  //     Nom_Entreprise: socialname.value,
-  //     Password: password.value,
-  //     RCCM: RCCM.value,
-  //   })
-  //   .then(() => {
-  //     console.log('User Updated!');
-  //     Alert.alert(
-  //       'Profile Updated!',
-  //       'Your profile has been updated successfully.'
-  //     );
-  //   }).catch((error)=>{console.log(error)})
-  // }
+  const handleDelete = () => {
+    if(disabled){
+      Alert.alert('Operation Impossible','vous ne pouvez pas supprimé ce compte car il a été validé')
+    }else{
+      Alert.alert("Attention !! ", "Vous tentez de supprimer votre compte Voulez vous vraiment éffectué cet action ?", [
+        {
+          text: 'Non',
+          style: 'cancel',
+        },
+        { text: 'Oui', onPress: () => {
+          Alert.alert("Cette action est irreversible","lorsque vous cliquerez sur 'OK' vous ne pourrez avoir acces a ce compte ", [
+            {
+              text: 'Annuler',
+              style: 'cancel',
+            },
+            {
+              text: 'Ok', onPress: () => {
+                updateDocument(db,'Promoteurs', IdPromoteur, {
+                  state: 'supprimé'
+              },"Suppresion éffectué",)
+              navigateur.reset({
+                index: 0,
+                routes: [{ name: 'StartScreen' }],
+              })
+              }
+            }
+          ])
+          }
+        },
+      ])
+    }
+  }
     
   useEffect(()=> { 
     setProfilLoading(true)
@@ -149,6 +154,22 @@ export default function OptionAccountPromoteur({route, navigation}) {
             setLoading(true)
             setmainProfil(result.Profil)
             setProfilLoading(false)
+            if(result.status == 'validé'){
+              setDisabled(true)
+              if(result.alertChange){
+                Alert.alert("Attention !!!","certaines informations ne peuvent etre modifiées et vous ne pouvez plus supprimé ce compte car il a été validé",[
+                  {
+                    text: 'ne plus afficher', onPress: ()=> { updateDocument(db,'Promoteurs', IdPromoteur, {alertChange: false,},'cette notification ne sera plus afficher')},
+                    style: 'cancel'
+                  },
+                  {
+                    text: 'ok',
+                  }
+                ])
+              }
+            }else{
+              setDisabled(false)
+            }
             return result
         }
     ).catch((error)=>{console.log(error)})
@@ -188,6 +209,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
                   <TextInput
                       placeholder="Nom de l'entreprise"
                       placeholderTextColor="#666666"
+                      editable={!disabled}
                       autoCorrect={false}
                       value={socialname.value}
                       onChangeText={(text) => setsocialname({ value: text, error: '' })}
@@ -201,6 +223,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
                       placeholder="RCCM"
                       placeholderTextColor="#666666"
                       autoCorrect={false}
+                      editable={!disabled}
                       value={RCCM.value}
                       onChangeText={(text) => setRCCM({ value: text, error: '' })}
                       style={styles.textInput}
@@ -227,6 +250,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
                   <TextInput
                       placeholder="email"
                       placeholderTextColor="#666666"
+                      editable={!disabled}
                       autoCorrect={false}
                       value={email.value}
                       onChangeText={(text) => setEmail({ value: text, error: '' })}
@@ -239,6 +263,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
                 <TextInput
                     placeholder="Numéro de telephone"
                     placeholderTextColor="#666666"
+                    editable={!disabled}
                     autoCorrect={false}
                     value={phone.value}
                     onChangeText={(text) => setPhone({value: text, error: ''})}
@@ -253,14 +278,12 @@ export default function OptionAccountPromoteur({route, navigation}) {
                 <Button
                     style={styles.button}
                     title="Mettre à jour"
-                    onPress={()=>handleUpdate()}
+                    onPress={()=> handleUpdate()}
                 />
                 <Separator />
-                <Buttonn2
-                    style={styles.buttonn2}
-                    title="Supprimer mon compte"
-                    // onPress={handleDelete}
-                />
+                <TouchableOpacity style={[styles.buttonn2, {opacity: disabled ? 0.3 : 1}]} onPress={()=> handleDelete()}>
+                  <Text style={styles.text}>Supprimer mon compte</Text>
+                </TouchableOpacity>
             </View>
             </ScrollView>
         </SafeAreaView>

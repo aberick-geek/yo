@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { View, Text, StyleSheet, ScrollView, Platform, TouchableOpacity, FlatList, Dimensions } from "react-native"
+import { View, Text, StyleSheet, ScrollView, Platform, TouchableOpacity, FlatList, Dimensions, Alert } from "react-native"
 import Background from '../../../components/Background'
 import Header from '../../../components/Header'
 import TextInput from "../../../components/TextInput"
@@ -10,7 +10,7 @@ import { imagesPicker } from '../../../helpers/imagesPicker'
 import { Image } from 'react-native-elements';
 import Animated, {interpolate , useSharedValue, Extrapolate, useAnimatedStyle} from 'react-native-reanimated'
 import { validatorInput } from '../../../helpers/validatorInputEmpty'
-import { insertSubDoc, selectSubDoc, updateSubDoc } from '../../../helpers/request'
+import { insertSubDoc, selectDoc, selectSubDoc, updateSubDoc } from '../../../helpers/request'
 import { db, getDownloadURL } from '../../../config/firebase'
 import Loading from '../../../components/loading'
 import { generate } from '../../../helpers/generateUniqueId'
@@ -40,8 +40,12 @@ export default function EditEvent({route, navigation}) {
     const [scrollx, setScrollx]=useState(0)
     const [galerie, setGalerie]=useState([])
     const [imageLoad, setImageLoad]=useState(false)
+    const [disabled, setDisabled] = useState(true)
+    const [status, setStatus] = useState('')
+
     useEffect(()=> {
         if(ability){
+            setDisabled(false)
         selectSubDoc(db,'Promoteurs', "l'évènement a bien été chargé",IdPromoteur,'evenement',IdEvenement).then(
             (result)=>{
                 setNameEvent({value: result.NomEvenement, error:''})
@@ -58,6 +62,14 @@ export default function EditEvent({route, navigation}) {
             }
         ).catch((error)=>{console.log(error)})
         }else{
+            selectDoc(db,'Promoteurs',IdPromoteur).then((doc)=>{
+                if(doc.status !== 'validé'){
+                    setDisabled(true)
+                    setStatus(doc.status)
+                }else{
+                    setDisabled(false)
+                }
+            })
             setLoading(false)
         }
     },[])
@@ -101,44 +113,48 @@ export default function EditEvent({route, navigation}) {
         setGalerie(galerie.filter(image => image !== picture))
     }
     const handlePushEvent =() => {
-        const nameError = validatorInput(name.value,'le nom du promoteur ne peut etre vide')
-        const whereError = validatorInput(where.value, 'vous devez indiquer un lieu')
-        const DescriptionError = validatorInput(where.value, 'ce champ ne peut étre vide')
-        const dateDebutError = validatorInput(dateDebutString.value, 'vous devez indiquer une date de debut')
-        const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
-        const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
-        if (nameError || whereError || DescriptionError || dateDebutError || dateFinError || nameEventError) {
-            setName({ ...name, error: nameError })
-            setWhere({ ...where, error: whereError })
-            setDescription({ ...description, error: DescriptionError })
-          setDateDebutString({ ...dateDebut, error: dateDebutError })
-          setDateFinString({ ...dateFin, error: dateFinError })
-          setNameEvent({ ...nameEvent, error: nameEventError })
-          return
+        if(disabled){
+            Alert.alert('Attention !!!',"Ils vous est impossible de publier un évènement car votre compte est "+status)
         }else{
-            if(!ability){
-                insertSubDoc(db,'Promoteurs', {
-                    Date_Creation: new Date().toUTCString(),
-                    NomEvenement: nameEvent.value,
-                    NomPromoteur: name.value,
-                    Lieu: where.value,
-                    dateDebut: dateDebutString.value,
-                    dateFin: dateFinString.value,
-                    Description: description.value,
-                    Images: galerie
-                },"l'évènement a bien été enregistré",IdPromoteur,'evenement')
-                navigation.goBack()
+            const nameError = validatorInput(name.value,'le nom du promoteur ne peut etre vide')
+            const whereError = validatorInput(where.value, 'vous devez indiquer un lieu')
+            const DescriptionError = validatorInput(where.value, 'ce champ ne peut étre vide')
+            const dateDebutError = validatorInput(dateDebutString.value, 'vous devez indiquer une date de debut')
+            const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
+            const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
+            if (nameError || whereError || DescriptionError || dateDebutError || dateFinError || nameEventError) {
+                setName({ ...name, error: nameError })
+                setWhere({ ...where, error: whereError })
+                setDescription({ ...description, error: DescriptionError })
+              setDateDebutString({ ...dateDebut, error: dateDebutError })
+              setDateFinString({ ...dateFin, error: dateFinError })
+              setNameEvent({ ...nameEvent, error: nameEventError })
+              return
             }else{
-                updateSubDoc(db,'Promoteurs', {
-                    Date_Creation: new Date().toUTCString(),
-                    NomEvenement: nameEvent.value,
-                    NomPromoteur: name.value,
-                    Lieu: where.value,
-                    dateDebut: dateDebutString.value,
-                    dateFin: dateFinString.value,
-                    Description: description.value,
-                    Images: galerie
-                },"les modifications apportées ont été enregistré",IdPromoteur,'evenement',IdEvenement)
+                if(!ability){
+                    insertSubDoc(db,'Promoteurs', {
+                        Date_Creation: new Date().toUTCString(),
+                        NomEvenement: nameEvent.value,
+                        NomPromoteur: name.value,
+                        Lieu: where.value,
+                        dateDebut: dateDebutString.value,
+                        dateFin: dateFinString.value,
+                        Description: description.value,
+                        Images: galerie
+                    },"l'évènement a bien été enregistré",IdPromoteur,'evenement')
+                    navigation.goBack()
+                }else{
+                    updateSubDoc(db,'Promoteurs', {
+                        Date_Creation: new Date().toUTCString(),
+                        NomEvenement: nameEvent.value,
+                        NomPromoteur: name.value,
+                        Lieu: where.value,
+                        dateDebut: dateDebutString.value,
+                        dateFin: dateFinString.value,
+                        Description: description.value,
+                        Images: galerie
+                    },"les modifications apportées ont été enregistré",IdPromoteur,'evenement',IdEvenement)
+                }
             }
         }
     }
@@ -283,7 +299,7 @@ export default function EditEvent({route, navigation}) {
                     </View>
                 </View>
                 <View style={styles.pushButton}>
-                    <Button mode="contained" onPress={() => { handlePushEvent() }}>
+                    <Button mode="contained" style={{opacity: disabled ? 0.4 : 1}} onPress={() => { handlePushEvent() }}>
                         Publier
                     </Button>
                 </View>
