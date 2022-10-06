@@ -10,6 +10,7 @@ import {
   Platform,
   KeyboardAvoidingView,
   ActivityIndicator,
+  SafeAreaView,
   Alert
 } from 'react-native'
 import ListEmpty from '../../components/ListEmpty'
@@ -33,7 +34,9 @@ export default function ListeEvent({  route, navigation }) {
     const list = []
     selectSubCol(db,'Promoteurs',IdPromoteur,"evenement").then((result)=> {
       result.forEach((elt, index)=> {
-        list.push(elt[0])
+        if(elt[0].status !== 'supprimé'){
+          list.push(elt[0])
+        }
         if(index === result.length - 1){
           return setData(list)
         }
@@ -120,8 +123,8 @@ export default function ListeEvent({  route, navigation }) {
       </View>
       <View> 
         <TouchableOpacity style={{ width:30, marginTop: Platform.OS === 'android' ? 5 : 5 }} onPress={()=> navigation.navigate('OptionAccountPromoteur', {Id: IdPromoteur} )}>
-            <Ionicons name={'cog'} color={'#00A6DB'} style={{alignSelf: 'flex-end'}} size={22} />
-          </TouchableOpacity>
+          <Ionicons name={'cog'} color={'#00A6DB'} style={{alignSelf: 'flex-end'}} size={22} />
+        </TouchableOpacity>
       </View>
       </View>
     ),
@@ -135,13 +138,49 @@ export default function ListeEvent({  route, navigation }) {
           <View style={styles.renderList}>
             <ScrollView>
               {dataFilter.length == 0 ? 
-                <ListEmpty subject="Ajouter un évènement pour continuer" addSubject /> : <ListObject Data={dataFilter} navigator={navigation} screen={'MainEvent'} />}
+                <ListEmpty subject="Ajouter un évènement pour continuer" addSubject /> : (
+                    <SafeAreaView style={styles.containers}>
+                      {
+                        dataFilter.map((item, index) => (
+                          <TouchableOpacity key={item.id} onPress={() => {
+                            navigation.navigate('MainEvent', {
+                              ItemsId: item.id,
+                              Ability: true
+                            })
+                          }
+                          }>
+                            <View style={[styles.itemContainer, {
+                              borderBottomWidth: index==dataFilter.length-1 ? 0 : 1,
+                            }]}>
+                              <View style={styles.itemRender}>
+                                <View>
+                                  <Text numberOfLines={1} style={styles.title}>{item.NomEvenement}</Text>
+                                </View>
+                                <View>
+                                  {
+                                    item.status === 'publié' ?
+                                    (<Text numberOfLines={1} style={styles.subtitle}>publié {item.Date_Publication}</Text>):
+                                      item.status === 'archivé' ?
+                                      (<Text numberOfLines={1} style={styles.subtitle}>archivé {item.Date_Archivage}</Text>):
+                                      (<Text numberOfLines={1} style={styles.subtitle}>en  création dépuis {item.Date_Creation}</Text>)
+                                  }
+                                </View>
+                              </View>
+                              <View style={styles.ChevronIcon}>
+                                <Ionicons name='angle-right' size={20} color={'gray'} />
+                              </View>
+                            </View>
+                          </TouchableOpacity>
+                        ))
+                      }
+                    </SafeAreaView>
+                //<ListObject Data={dataFilter} navigator={navigation} screen={'MainEvent'} />
+                )}
             </ScrollView>
           </View>
         </View>
         <View style={styles.bottomView}>
           <Bottombutton style={styles.bottombutton} subject={'Ajouter évènement'} onPress={() => navigation.navigate('MainEvent',{screen: 'EditEvent',params: {Ability: false}})} />
-          
         </View>
       </View>:
       <Loading />
@@ -192,4 +231,42 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     paddingRight: 7,
   },
+  containers: {
+    flex: 1,
+    paddingTop: 0,
+    marginTop: 15,
+    backgroundColor: 'white'
+  },
+  subtitle: {
+    color: "#757272",
+    fontSize: 15,
+    fontWeight: "400",
+    lineHeight: 17,
+    marginLeft: 10
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: "400",
+    lineHeight: 20
+  },
+  itemContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    borderBottomColor: "#00A6DB",
+    marginHorizontal: 25,
+    paddingLeft: 10
+  },
+  itemRender: {
+    height: 70,
+    justifyContent: "center",
+    alignItems: 'flex-start',
+    flexDirection: 'column',
+    flex: 1,
+  },
+  ChevronIcon: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: 10
+  }
 })

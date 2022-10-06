@@ -6,7 +6,6 @@ export async function insertSubDoc(db, Collection, data,MsgWin, IdDoc,subCollect
     const col = collection(db, Collection);
     try {
         const docRef = await addDoc(collection(col,IdDoc, subCollection), data).then(Alert.alert(MsgWin)).catch(e=>Alert.alert(e))
-        console.log("Document written with ID: ", docRef.id);
         return docRef.id
     } catch (e) {
         alert("Erreur lors de l'enregistrement de l'évènement")
@@ -56,7 +55,6 @@ export async function insertDoc(db, col, data, MsgWin){
     const Collection = collection(db, col);
     try {
         const docRef = await addDoc(Collection, data).then(console.log(MsgWin)).catch(e=>Alert.alert(e))
-        console.log("Document written with ID: ", docRef.id);
         return docRef.id
     } catch (e) {
         console.error("Erreur lors de l'ajout du document: ", e);
@@ -85,13 +83,3 @@ export async function selectDoc(db,col,ID){
         return null
     }
 }
-
-// export async function getImage(path){
-//     const storage = getStorage()
-//     const refImage = ref(storage,path)
-//     const linkImage = await getDownloadURL(refImage).then((image)=>{
-//         return image
-//     }).catch((e)=> e)
-//     console.log(linkImage)
-//     return linkImage
-// }

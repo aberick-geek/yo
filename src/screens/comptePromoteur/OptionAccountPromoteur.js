@@ -4,7 +4,6 @@ import { Image, View, Text, StyleSheet, ImageBackground, TouchableOpacity,  Aler
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import React, {useEffect, useContext, useState, } from 'react';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import firestore from '@firebase/firestore';
 import { insertSubDoc, selectDoc, updateSubDoc , updateDocId, updateDocument} from '../../helpers/request';
 import { emailValidator } from '../../helpers/emailValidator'
 import { passwordValidator } from '../../helpers/passwordValidator'
@@ -14,6 +13,7 @@ import { phoneValidator } from '../../helpers/phoneValidator'
 import { useNavigation } from '@react-navigation/native'
 import { db } from '../../config/firebase'
 import Loading from "../../components/loading";
+import LoadingSize from "../../components/loadingSize";
 import storage from '@firebase/storage';
 
   const Separator = () => (
@@ -48,11 +48,64 @@ export default function OptionAccountPromoteur({route, navigation}) {
   const [mainProfil, setmainProfil] = useState("https://firebasestorage.googleapis.com/v0/b/database-projet-yo.appspot.com/o/profils%2Fe832a81a-398a-4382-97cd-32fee95ff09d.png?alt=media&token=a2a93f20-bb91-4c00-ac68-a8a82dba99b2")
   const [profilLoading, setProfilLoading] = useState(true)
   const [disabled, setDisabled] = useState(true)
+  const [loadingStatus, setLoadingStatus] = useState(true)
+  const [statusName, setStatusName] = useState('user-clock')
+  const [load, setLoad]=useState(true)
+
+  const checkStatus = () => {
+    setLoadingStatus(true)
+    selectDoc(db,'Promoteurs',IdPromoteur).then((doc)=>{
+      setLoadingStatus(true)
+      switch (doc.status) {
+        case 'rejété':
+          setStatusName('user-times')
+          setLoadingStatus(false)
+            Alert.alert('Information !!!',"Votre compte a été rejété pour : " + doc.motifReject , [
+              {
+                text: 'Ok'
+              }
+            ])
+          break;
+        case 'en attente de validation':
+          setStatusName('user-clock')
+          setLoadingStatus(false)
+          Alert.alert('Information !!!',"Votre compte est encore en attente de validation n'hésiter pas a nous contacté au besoin " , [
+            {
+              text: 'Ok'
+            }
+          ])
+        break
+        case 'validé':
+          setStatusName('user-check')
+          setLoadingStatus(false)
+            Alert.alert('Information !!!', "Votre compte a été validé vous pouvez dés a present publier des évènements",[
+              {
+                text: 'Compris',
+              }
+            ])
+          break
+        default:
+          setStatusName('user-clock')
+          setLoadingStatus(false)
+          console.log('situation inattendu')
+          break;
+      }
+    })
+  }
 
   const navigateur = useNavigation()
   navigateur.setOptions({
     headerRight: () => (
-      <View>
+      <View style={{flexDirection:'row'}}>
+        {loadingStatus ?
+        (
+        <View style={{ height:30, marginTop: Platform.OS === 'android' ? 5 : 5, marginRight: Platform.OS === 'android' ? 5 : 5}}>
+          <LoadingSize size={22} />
+        </View>):
+        <TouchableOpacity style={{ width:30, marginTop: Platform.OS === 'android' ? 5 : 5, marginRight: Platform.OS === 'android' ? 5 : 5}} onPress={()=>checkStatus()}>
+          <Ionicons name={statusName} color={'#00A6DB'} style={{alignSelf: 'flex-end'}} size={22}  />
+        </TouchableOpacity>
+        }
         <TouchableOpacity style={{ width:30, marginTop: Platform.OS === 'android' ? 5 : 5, marginRight: Platform.OS === 'android' ? 15 : 5}} onPress={()=> 
           {
             Alert.alert("Vous allez sortir de l'application", "Voulez vous vraiment vous  déconnecter ?", [
@@ -68,7 +121,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
             ])
           }
           }>
-            <Ionicons name={'sign-out-alt'} color={'#00A6DB'} style={{alignSelf: 'flex-end'}} size={22} />
+            <Ionicons name={'door-open'} color={'#00A6DB'} style={{alignSelf: 'flex-end'}} size={22} />
           </TouchableOpacity>
       </View>
     ),
@@ -88,6 +141,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
     setPhone({...phone, error: phoneError})
     return
   }else{
+    setLoad(!load)
     Alert.alert("Attention !!!", "Toutes les modifications apportées seront enregisté Voulez vous vraiment enregistré ces modifcations ?", [
       {
         text: 'Non',
@@ -109,6 +163,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
     ])
   }}
   const handleDelete = () => {
+    setLoad(!load)
     if(disabled){
       Alert.alert('Operation Impossible','vous ne pouvez pas supprimé ce compte car il a été validé')
     }else{
@@ -145,6 +200,26 @@ export default function OptionAccountPromoteur({route, navigation}) {
     setProfilLoading(true)
     selectDoc(db,'Promoteurs',IdPromoteur).then(
         (result)=>{
+            setLoadingStatus(true)
+            switch (result.status) {
+              case 'rejété':
+                setStatusName('user-times')
+                setLoadingStatus(false)
+                break;
+              case 'en attente de validation':
+                setStatusName('user-clock')
+                setLoadingStatus(false)
+              break
+              case 'validé':
+                  setStatusName('user-check')
+                  setLoadingStatus(false)
+                break
+              default:
+                setStatusName('user-clock')
+                setLoadingStatus(false)
+                console.log('situation inattendu')
+                break;
+            }
             setsocialname({value: result.Nom_Entreprise, error:''})
             setName({value: result.Nom, error:''})
             setRCCM({value: result.RCCM, error:''})
@@ -170,7 +245,6 @@ export default function OptionAccountPromoteur({route, navigation}) {
             }else{
               setDisabled(false)
             }
-            return result
         }
     ).catch((error)=>{console.log(error)})
   },[])

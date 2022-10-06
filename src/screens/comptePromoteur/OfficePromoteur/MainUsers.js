@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { View, Text, StyleSheet, Alert, Platform, KeyboardAvoidingView, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, Alert, Platform, SafeAreaView, KeyboardAvoidingView, ScrollView, TouchableOpacity } from "react-native";
 import TextInput from "../../../components/TextInput";
 import ListEmpty from "../../../components/ListEmpty";
 import ListPeople from "../../../components/ListPeople";
@@ -128,7 +128,38 @@ export default function MainUsers({navigation, route}) {
                 (
                     <ScrollView style={styles.scrollContainer}>
                     {dataFilter.length===0 ? 
-                        <ListEmpty subject="Aucun commercial trouver" addSubject /> : <ListPeople Data={dataFilter} navigator={navigation} />}
+                        <ListEmpty subject="Aucun commercial trouver" addSubject /> : (
+                            <SafeAreaView style={styles.containers}>
+                                {
+                                    dataFilter.map((item, index) => (
+                                    <TouchableOpacity key={item.id} onPress={() => {
+                                        // navigation.navigate('MainEvent', {
+                                        // ItemsId: item.id,
+                                        // Name: item.name,
+                                        // Ability: true
+                                        // })
+                                        console.log(item.id)
+                                    }
+                                    }>
+                                        <View style={styles.itemContainer}>
+                                        <View style={styles.ChevronIcon}>
+                                            <Ionicons name='user-tie' size={35} color={'#DADADA'} />
+                                        </View>
+                                        <View style={styles.itemRender}>
+                                            <View>
+                                            <Text numberOfLines={1} style={styles.title}>{item.Nom}</Text>
+                                            </View>
+                                            <View>
+                                            <Text numberOfLines={1} style={styles.subtitle}>ajouté {item.dateAjout}</Text>
+                                            </View>
+                                        </View>
+                                        </View>
+                                    </TouchableOpacity>
+                                    ))
+                                }
+                            </SafeAreaView>   
+                        //<ListPeople Data={dataFilter} navigator={navigation} />
+                        )}
                     </ScrollView>):
                 <Loading />
                 }
@@ -375,5 +406,46 @@ const styles = StyleSheet.create({
     },
     linkLoading: {
         height: 60
-    }
+    },
+    containers: {
+        flex: 1,
+        paddingTop: 0,
+        marginTop: 10,
+        backgroundColor: 'white'
+      },
+      subtitle: {
+        color: "#757272",
+        fontSize: 15,
+        fontWeight: "400",
+        lineHeight: 17,
+        marginLeft: 10
+      },
+      title: {
+        fontSize: 20,
+        fontWeight: "400",
+        lineHeight: 20
+      },
+      itemContainer: {
+        flex: 1,
+        flexDirection: 'row',
+        justifyContent: 'space-around',
+        marginHorizontal: 5,
+        paddingLeft: 10
+      },
+      itemRender: {
+        height: 70,
+        justifyContent: "center",
+        alignItems: 'flex-start',
+        flexDirection: 'column',
+        flex: 1,
+      },
+      ChevronIcon: {
+        justifyContent: 'center',
+        alignItems: 'center',
+        margin: 10,
+        padding: 5,
+        borderWidth: 1,
+        borderRadius: 10,
+        borderColor: 'gray'
+      }
 })
