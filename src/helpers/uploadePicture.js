@@ -4,8 +4,12 @@ export async function upload(path, img, successMsg){
     const blob = await response.blob()
     const filename = img.substring(img.lastIndexOf('/') + 1)
     const storageRef = ref(storage, path+filename);        
-    uploadBytes(storageRef, blob).then((snapshot) => {
-        console.log(successMsg)
-    }).catch((e)=>{console.log(e)})
-    return storageRef
+    const result = await uploadBytes(storageRef, blob).then((snapshot) => {
+        return {type: 'image', contain : snapshot}
+    }).catch((e)=>{return {type: 'error', contain :e}})
+    if(result.type == 'error'){
+        return {type: 'error', ref : result.contain}
+    }else{
+        return {type: 'image', ref : storageRef}
+    }
 }

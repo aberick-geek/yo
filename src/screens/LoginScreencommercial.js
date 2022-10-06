@@ -35,34 +35,43 @@ export default function LoginScreencommercial({ navigation }) {
         { text: "s'inscrire", onPress: () => navigation.replace('RegisterScreenCommercial') },
         { text: "Ok", onPress: () => console.log('Ok pressed') },
       ]);
+    }else if(querySnapshot.size === 1)
+    {
+      querySnapshot.forEach((doc)=>{
+        if(doc.data().state === 'actif'){
+          const responce = querySnapshot.docs.filter((i)=> {
+            if(i.data().Password === password.value) 
+              {
+                return i
+              }
+              else
+              {
+                return null
+              }
+          })
+          if(!!responce[0]){
+          auth
+          signInWithEmailAndPassword(auth, email.value, password.value)
+            .finally(async () => {
+              navigation.reset({
+                index: 0,
+                routes: [{ name: 'DashboardCommercial', params: {id: responce[0].id} }],
+              })
+            })
+          }
+          else{
+            Alert.alert("Mot de passe incorrect", "Veillez réessayer", [
+              { text: 'Réesayer', onPress: () => console.log('retry') },
+            ]);
+          }
+        }
+        else if(doc.data().state === 'supprimé'){
+          Alert.alert("ce compte a été supprimé aucun acces n'est autorisé")
+        }
+      })
     }else{
-      const responce = querySnapshot.docs.filter((i)=> {
-        if(i.data().Password === password.value) 
-          {
-            return i
-          }
-          else
-          {
-            return null
-          }
-      })
-      if(!!responce[0]){
-  auth
-    signInWithEmailAndPassword(auth, email.value, password.value)
-      .finally(async () => {
-        navigation.reset({
-          index: 0,
-          routes: [{ name: 'DashboardCommercial', params: {id: responce[0].id} }],
-        })
-      })
-      }
-      else{
-        Alert.alert("Mot de passe incorrect", "Veillez réessayer", [
-          { text: 'Réesayer', onPress: () => console.log('retry') },
-        ]);
-      }
+      Alert.alert("cette adresse mail est signalé comme suspect veuillez vous inscrire avec une adresse mail autre")
     }
-    
   }
 
   return (

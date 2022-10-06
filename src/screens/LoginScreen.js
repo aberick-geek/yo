@@ -29,67 +29,76 @@ export default function LoginScreen({ navigation }) {
     }
     const q = query(collection(db, "Promoteurs"), where("Email", "==", email.value));
     const querySnapshot = await getDocs(q);
-    if(querySnapshot === 0 ) {
+    if(querySnapshot.size === 0 ) {
       Alert.alert("Vous n'avez pas de compte promoteur", "vous avez la possibilité de vous inscrire", [
         { text: "s'inscrire", onPress: () => navigation.replace('RegisterScreen') },
         { text: "Ok", onPress: () => console.log('Ok pressed') },
       ]);
-    }else{
-      console.log(querySnapshot.size)
-      const responce = querySnapshot.docs.filter((docs)=> docs.data().Password == password.value)
-      if(!!responce[0]){
-      auth
-        signInWithEmailAndPassword(auth, email.value, password.value)
-        .then(async userCredentials => {
-          navigation.reset({
-            index: 0,
-            routes: [{ name: 'Dashboard', params: {id: responce[0].id} }],
-          })
-        })
-        .catch(error => {
-          // console.log(error)
-          if (error.code === 'auth/wrong-password') {
-            console.log('votre mot de passe est incorrect');
+    }else if(querySnapshot.size === 1)
+    {
+      querySnapshot.forEach((doc)=>{
+        if(doc.data().state === 'actif'){
+          const responce = querySnapshot.docs.filter((docs)=> docs.data().Password == password.value)
+          if(!!responce[0]){
+          auth
+            signInWithEmailAndPassword(auth, email.value, password.value)
+            .then(async userCredentials => {
+              navigation.reset({
+                index: 0,
+                routes: [{ name: 'Dashboard', params: {id: responce[0].id} }],
+              })
+            })
+            .catch(error => {
+              // console.log(error)
+              if (error.code === 'auth/wrong-password') {
+                console.log('votre mot de passe est incorrect');
+                Alert.alert("Mot de passe incorrect", "Veillez réessayer", [
+                  {
+                    text: 'Annuler',
+                    onPress: () => console.log('Cancel Pressed'),
+                    style: 'cancel',
+                  },
+                  { text: 'OK', onPress: () => console.log('OK Pressed') },
+                ]);
+              }
+              if (error.code === 'auth/too-many-requests') {
+                console.log('');
+                Alert.alert("Trop de tentative", "Votre compte a été temporairement bloqué", [
+                  {
+                    text: 'Annuler',
+                    onPress: () => console.log('Cancel Pressed'),
+                    style: 'cancel',
+                  },
+                  { text: 'OK', onPress: () => console.log('OK Pressed') },
+                ]);
+              }
+              if (error.code === 'auth/user-not-found') {
+                console.log('');
+                Alert.alert("Utilisateur introuvable", "Veillez vérifier vos informations", [
+                  {
+                    text: 'Annuler',
+                    onPress: () => console.log('Cancel Pressed'),
+                    style: 'cancel',
+                  },
+                  { text: 'OK', onPress: () => console.log('OK Pressed') },
+                ]);
+              }
+    
+              console.error(error);
+            });
+          }
+          else{
             Alert.alert("Mot de passe incorrect", "Veillez réessayer", [
-              {
-                text: 'Annuler',
-                onPress: () => console.log('Cancel Pressed'),
-                style: 'cancel',
-              },
-              { text: 'OK', onPress: () => console.log('OK Pressed') },
+              { text: 'Réesayer', onPress: () => console.log('retry') },
             ]);
           }
-          if (error.code === 'auth/too-many-requests') {
-            console.log('');
-            Alert.alert("Trop de tentative", "Votre compte a été temporairement bloqué", [
-              {
-                text: 'Annuler',
-                onPress: () => console.log('Cancel Pressed'),
-                style: 'cancel',
-              },
-              { text: 'OK', onPress: () => console.log('OK Pressed') },
-            ]);
-          }
-          if (error.code === 'auth/user-not-found') {
-            console.log('');
-            Alert.alert("Utilisateur introuvable", "Veillez vérifier vos informations", [
-              {
-                text: 'Annuler',
-                onPress: () => console.log('Cancel Pressed'),
-                style: 'cancel',
-              },
-              { text: 'OK', onPress: () => console.log('OK Pressed') },
-            ]);
-          }
-
-          console.error(error);
-        });
-      }
-      else{
-        Alert.alert("Mot de passe incorrect", "Veillez réessayer", [
-          { text: 'Réesayer', onPress: () => console.log('retry') },
-        ]);
-      }
+        }
+        else if (doc.data().state === 'supprimé') {
+          Alert.alert("ce compte a été supprimé aucun acces n'est autorisé")
+        }
+      })
+    }else{
+      Alert.alert("cette adresse mail est signalé comme suspect veuillez vous inscrire avec une adresse mail autre")
     }
     
   }

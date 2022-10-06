@@ -1,62 +1,33 @@
 import React, { useState, useEffect } from 'react'
-import { View, Text, StyleSheet, ScrollView, Platform, TouchableOpacity, FlatList, Dimensions } from "react-native"
+import { View, Text, StyleSheet, ScrollView, Platform, TouchableOpacity, FlatList, Dimensions, Alert } from "react-native"
 import Background from '../../../components/Background'
 import Header from '../../../components/Header'
 import TextInput from "../../../components/TextInput"
 import Button from "../../../components/Button"
 import DateTimePickerModal from "react-native-modal-datetime-picker"
 import Ionicons from 'react-native-vector-icons/FontAwesome5'
+import IoniconsArchive from 'react-native-vector-icons/Foundation'
+import IoniconsPublish from 'react-native-vector-icons/Entypo'
+import IoniconsCreate from 'react-native-vector-icons/MaterialCommunityIcons'
 import { imagesPicker } from '../../../helpers/imagesPicker'
 import { Image } from 'react-native-elements';
 import Animated, {interpolate , useSharedValue, Extrapolate, useAnimatedStyle} from 'react-native-reanimated'
 import { validatorInput } from '../../../helpers/validatorInputEmpty'
-import { insertSubDoc, selectSubDoc, updateSubDoc } from '../../../helpers/request'
+import { insertSubDoc, selectDoc, selectSubDoc, updateSubDoc } from '../../../helpers/request'
 import { db, getDownloadURL } from '../../../config/firebase'
 import Loading from '../../../components/loading'
 import { generate } from '../../../helpers/generateUniqueId'
 import { upload } from '../../../helpers/uploadePicture'
+import { useIsFocused } from '@react-navigation/native'
 
 const AnimatedFlatList = Animated.createAnimatedComponent(FlatList)
 const SRC_WIDTH = Dimensions.get('window').width
 const CARD_LENGTH = Platform.OS === 'ios' ? SRC_WIDTH*0.75 : SRC_WIDTH*0.8
-const SPACING = SRC_WIDTH*0.01
+const SPACING = SRC_WIDTH*0.02
 const SIDECARD_LENGTH = Platform.OS === 'ios' ? (SRC_WIDTH*0.07)/2 : (SRC_WIDTH*0.09)/2
 
-function Item({index, data, scrollx, lastIndex}){
-
-    const size = useSharedValue(0.8)
-
-    const inputRange = [
-        (index-1)*CARD_LENGTH,
-        index*CARD_LENGTH,
-        (index+1)*CARD_LENGTH
-    ]
-
-    size.value = interpolate(
-        scrollx,
-        inputRange,
-        [0.75, 1, 0.75],
-        Extrapolate.CLAMP,
-    )
-    
-    return(
-        <Animated.View style={[styles.Item, {
-            marginLeft: index== 0 ? SIDECARD_LENGTH : SPACING,
-            marginRight: index== lastIndex? SIDECARD_LENGTH : SPACING,
-        }]}>
-            <Image 
-                transition={true}
-                source={{uri: data.img}}
-                style={styles.ItemImage}
-            />
-            <TouchableOpacity onPress={()=>removePicture(data.id)}>
-                <Ionicons style={styles.deletePicture} name='times' color={'black'} size={22}/>
-            </TouchableOpacity>
-        </Animated.View>
-    )
-}
-
 export default function EditEvent({route, navigation}) {
+    const isFocused = useIsFocused()
     const [loading, setLoading] = useState(true)
     const ability = route.params.Ability
     const IdEvenement = route.params.IdEvenement
@@ -73,25 +44,95 @@ export default function EditEvent({route, navigation}) {
     const [isDatePickerVisibleFin, setDatePickerVisibilityFin] = useState(false)
     const [scrollx, setScrollx]=useState(0)
     const [galerie, setGalerie]=useState([])
-    const [galerieUpload, setGalerieUpload]=useState([])
+    const [imageLoad, setImageLoad]=useState(false)
+    const [disabled, setDisabled] = useState(false)
+    const [disabledPush, setDisabledPush] = useState(true)
+    const [disabledArchive, setDisabledArchive] = useState(true)
+    const [disabledDelete, setDisabledDelete] = useState(true)
+    const [status, setStatus] = useState('')
+    const [statusEvent, setStatusEvent] = useState('')
+    const [load, setLoad] = useState(true)
+
     useEffect(()=> {
-        if(ability){
-        selectSubDoc(db,'Promoteurs', "l'évènement a bien été chargé",IdPromoteur,'evenement',IdEvenement).then(
-            (result)=>{
-                setNameEvent({value: result.NomEvenement, error:''})
-                setName({value: result.NomPromoteur, error:''})
-                setWhere({value: result.Lieu, error:''})
-                setDescription({value: result.Description, error:''})
-                setDateDebutString({value: result.dateDebut, error:''})
-                setDateFinString({value: result.dateFin, error:''})
+        setLoading(true)
+        selectDoc(db,'Promoteurs', IdPromoteur).then((doc)=>{
+            setStatus(doc.status)
+            if(ability){
+            selectSubDoc(db,'Promoteurs', "l'évènement a bien été chargé",IdPromoteur,'evenement',IdEvenement).then(
+                (result)=>{
+                    setStatusEvent(result.status)
+                    setNameEvent({value: result.NomEvenement, error:''})
+                    setName({value: result.NomPromoteur, error:''})
+                    setWhere({value: result.Lieu, error:''})
+                    setDescription({value: result.Description, error:''})
+                    setDateDebutString({value: result.dateDebut, error:''})
+                    setDateFinString({value: result.dateFin, error:''})
+                    setDateDebut(new Date(result.dateDebut))
+                    setDateFin(new Date(result.dateFin))
+                    setLoading(false)
+                    setImageLoad(true)
+                    setGalerie(result.Images)
+                    setImageLoad(false)
+                    switch (doc.status) {
+                        case 'validé':
+                            if(result.status==='en création'){
+                                setDisabledPush(false)
+                                setDisabledArchive(true)
+                                setDisabledDelete(false)
+                            }
+                            if(result.status==='archivé'){
+                                setDisabledArchive(true)
+                                setDisabledPush(false)
+                                setDisabledDelete(false)
+                            }
+                            if(result.status==='publié'){
+                                setDisabledPush(true)
+                                setDisabledArchive(false)
+                                setDisabledDelete(true)
+                            }
+                            break;
+                        case 'en attente de validation':
+                            if(result.status==='en création'){
+                                setDisabledPush(true)
+                                setDisabledArchive(false)
+                                setDisabledDelete(false)
+                            }
+                            if(result.status==='archivé'){
+                                setDisabledArchive(true)
+                                setDisabledPush(true)
+                                setDisabledDelete(false)
+                            }
+                            break
+                        default:
+                            console.log('situation inattendu')
+                            break;
+                    }
+                    return result
+                }
+            ).catch((error)=>{console.log(error)})
+            }else{
+                switch (doc.status) {
+                    case 'validé':
+                        setDisabledPush(false)
+                        setDisabledArchive(true)
+                        setDisabledDelete(true)
+                        break;
+                    case 'en attente de validation':
+                        setDisabledArchive(true)
+                        setDisabledPush(true)
+                        setDisabledDelete(true)
+                        break
+                    default:
+                        setDisabledArchive(true)
+                        setDisabledPush(true)
+                        setDisabledDelete(true)
+                        console.log('situation inattendu')
+                        break;
+                }
                 setLoading(false)
-                return result
             }
-        ).catch((error)=>{console.log(error)})
-        }else{
-            setLoading(false)
-        }
-    },[])
+        })
+    },[load, isFocused])
 
     const showDatePickerDebut = () => {
         setDatePickerVisibilityDebut(true);
@@ -119,12 +160,9 @@ export default function EditEvent({route, navigation}) {
         imagesPicker().then((pick)=>{
             if(pick){
                 upload('Images_evenement/',pick,"l'images a bien été ajuter a la galerie").then((picture)=>{
-                    setGalerie(galerie => [...galerie, {id: generate(), img: pick}]);
-                    setTimeout(() => {
-                        getDownloadURL(picture).then((img)=>{
-                        setGalerieUpload(galerieUpload => [...galerieUpload, {id: generate(), image: img}]);
-                        })
-                    }, 1500);
+                    getDownloadURL(picture.ref).then((img)=>{
+                        setGalerie(galerie => [...galerie, {id: generate(), image: img}]);
+                    })
                 })
             }else{
                 console.log('aucune photo prise')
@@ -132,48 +170,170 @@ export default function EditEvent({route, navigation}) {
         })
     }
     const removePicture = (picture) => {
-        console.log("l'image "+picture+" a été enlevé")
+        setGalerie(galerie.filter(image => image !== picture))
     }
     const handlePushEvent =() => {
-        const nameError = validatorInput(name.value,'le nom du promoteur ne peut etre vide')
-        const whereError = validatorInput(where.value, 'vous devez indiquer un lieu')
-        const DescriptionError = validatorInput(where.value, 'ce champ ne peut étre vide')
-        const dateDebutError = validatorInput(dateDebutString.value, 'vous devez indiquer une date de debut')
-        const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
-        const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
-        if (nameError || whereError || DescriptionError || dateDebutError || dateFinError || nameEventError) {
-            setName({ ...name, error: nameError })
-            setWhere({ ...where, error: whereError })
-            setDescription({ ...description, error: DescriptionError })
-          setDateDebutString({ ...dateDebut, error: dateDebutError })
-          setDateFinString({ ...dateFin, error: dateFinError })
-          setNameEvent({ ...nameEvent, error: nameEventError })
-          return
-        }else{
-            if(!ability){
-                insertSubDoc(db,'Promoteurs', {
-                    Date_Creation: new Date().toUTCString(),
-                    NomEvenement: nameEvent.value,
-                    NomPromoteur: name.value,
-                    Lieu: where.value,
-                    dateDebut: dateDebutString.value,
-                    dateFin: dateFinString.value,
-                    Description: description.value,
-                    Images: galerieUpload
-                },"l'évènement a bien été enregistré",IdPromoteur,'evenement')
-                navigation.goBack()
-            }else{
-                updateSubDoc(db,'Promoteurs', {
-                    Date_Creation: new Date().toUTCString(),
-                    NomEvenement: nameEvent.value,
-                    NomPromoteur: name.value,
-                    Lieu: where.value,
-                    dateDebut: dateDebutString.value,
-                    dateFin: dateFinString.value,
-                    Description: description.value,
-                    Images: galerieUpload
-                },"les modifications apportées ont été enregistré",IdPromoteur,'evenement',IdEvenement)
+        if(disabledPush){
+            if(status !== 'validé'){
+                Alert.alert('Attention !!!',"Il vous est impossible de publier un évènement car votre compte est " + status)
+            }else {
+                Alert.alert('Attention !!!',"Vous ne pouvez pas publier un évènement qui a déja été publié")
             }
+        }else{
+            const nameError = validatorInput(name.value,'le nom du promoteur ne peut etre vide')
+            const whereError = validatorInput(where.value, 'vous devez indiquer un lieu')
+            const DescriptionError = validatorInput(where.value, 'ce champ ne peut étre vide')
+            const dateDebutError = validatorInput(dateDebutString.value, 'vous devez indiquer une date de debut')
+            const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
+            const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
+            if (nameError || whereError || DescriptionError || dateDebutError || dateFinError || nameEventError) {
+                setName({ ...name, error: nameError })
+                setWhere({ ...where, error: whereError })
+                setDescription({ ...description, error: DescriptionError })
+              setDateDebutString({ ...dateDebut, error: dateDebutError })
+              setDateFinString({ ...dateFin, error: dateFinError })
+              setNameEvent({ ...nameEvent, error: nameEventError })
+              return
+            }else{
+                if(!ability){
+                    insertSubDoc(db,'Promoteurs', {
+                        Date_Publication: new Date().toUTCString(),
+                        NomEvenement: nameEvent.value,
+                        NomPromoteur: name.value,
+                        Lieu: where.value,
+                        dateDebut: dateDebutString.value,
+                        dateFin: dateFinString.value,
+                        Description: description.value,
+                        Images: galerie,
+                        status: 'publié'
+                    },"l'évènement a bien été publié",IdPromoteur,'evenement')
+                    navigation.goBack()
+                }else{
+                    updateSubDoc(db,'Promoteurs',{status: 'publié', Date_Publication: new Date().toUTCString()},"Operation éffectué",IdPromoteur,'evenement',IdEvenement).then(()=>console.log('mise a jour éffectué')).catch((e)=>{
+                        Alert.alert('Erreur',e)
+                        setLoad(!load)
+                    })
+                    navigation.navigate('Statistiques')
+                }
+            }
+        }
+    }
+    const handleCreateEvent =() => {
+        if(disabled){
+            Alert.alert('Attention !!!',"Ils vous est impossible de créé un évènement votre compte rencontre des érreurs inattendus ")
+        }else{
+            const nameError = validatorInput(name.value,'le nom du promoteur ne peut etre vide')
+            const whereError = validatorInput(where.value, 'vous devez indiquer un lieu')
+            const DescriptionError = validatorInput(where.value, 'ce champ ne peut étre vide')
+            const dateDebutError = validatorInput(dateDebutString.value, 'vous devez indiquer une date de debut')
+            const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
+            const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
+            if (nameError || whereError || DescriptionError || dateDebutError || dateFinError || nameEventError) {
+                setName({ ...name, error: nameError })
+                setWhere({ ...where, error: whereError })
+                setDescription({ ...description, error: DescriptionError })
+              setDateDebutString({ ...dateDebut, error: dateDebutError })
+              setDateFinString({ ...dateFin, error: dateFinError })
+              setNameEvent({ ...nameEvent, error: nameEventError })
+              return
+            }else{
+                if(!ability){
+                    insertSubDoc(db,'Promoteurs', {
+                        Date_Creation: new Date().toUTCString(),
+                        NomEvenement: nameEvent.value,
+                        NomPromoteur: name.value,
+                        Lieu: where.value,
+                        dateDebut: dateDebutString.value,
+                        dateFin: dateFinString.value,
+                        Description: description.value,
+                        Images: galerie,
+                        status: 'en création'
+                    },"l'évènement a bien été enregistré",IdPromoteur,'evenement')
+                    navigation.goBack()
+                }else{
+                    let Message = ''
+                    if(statusEvent==='en création'){
+                        Message = "Toutes les modifications apportées seront enregistrées. confirmé-vous cette operation ?"
+                    }else{
+                        Message="Toutes modifications apportées seront enregistrées et notifié aux visiteurs de l'évènement"
+                    }
+                    Alert.alert("Attention !!!",Message,[
+                        {
+                            text: "annuler",
+                            style: 'cancel'
+                        },
+                        {
+                            text: "oui", onPress: ()=>{
+                                updateSubDoc(db,'Promoteurs', {
+                                    Date_Modification: new Date().toUTCString(),
+                                    NomEvenement: nameEvent.value,
+                                    NomPromoteur: name.value,
+                                    Lieu: where.value,
+                                    dateDebut: dateDebutString.value,
+                                    dateFin: dateFinString.value,
+                                    Description: description.value,
+                                    Images: galerie
+                                },"les modifications apportées ont été enregistré",IdPromoteur,'evenement',IdEvenement)
+                            }
+                        }
+                    ])
+                    
+                }
+            }
+        }
+    }
+    const handleArchiveEvent = () => {
+        if(disabledArchive){
+            if(!ability){
+                Alert.alert("Attention !!!","vous ne pouvez pas archivé un évènement qui n'est pas créé")
+            }else{
+                Alert.alert("Attention !!!",'vous ne pouvez pas archivé cet un évènement')
+            }
+        }else{
+            if((statusEvent !== 'archivé') || (statusEvent !== 'supprimé')){
+                let Message = ''
+                if(statusEvent === 'en création'){
+                    Message = "Vous tenté d'archivé cette évènement voulez vraiment exécuter cette action ?"
+                }else{
+                    Message = "Vous tenté d'archivé un évènement qui as été publier cette action stoppera tout activité de l'évènement a travers l'application"
+                }
+                Alert.alert('Attention !!!',Message,[
+                    {
+                        text: 'annuler',
+                        style: 'cancel'
+                    },
+                    {
+                        text: 'confirmé', onPress:()=>{
+                            updateSubDoc(db,'Promoteurs',{status: 'archivé', Date_Archivage: new Date().toUTCString()},"Operation éffectué",IdPromoteur,'evenement',IdEvenement).then(()=>{
+                                setLoad(!load)
+                                console.log('mise a jour éffectué')
+                            }).catch((e)=>{
+                                Alert.alert('Erreur',e)
+                            })
+                        }
+                    }
+                ])
+            }
+        }
+    }
+    const handleDeleteEvent = () => {
+        if(disabledDelete){
+            Alert.alert("Attention !!!", "Ils vous est impossible d'éffectuer cette action")
+        }else{
+            Alert.alert("Attention !!!", "l'action que vous tentez d'éffectuer est irreversible souhaitez vous réelement achevé cette opération ?",[
+                {
+                    text: "annulé",
+                    style: "cancel"
+                },
+                {
+                    text: 'oui', onPress: ()=>{
+                        updateSubDoc(db,'Promoteurs',{status: 'supprimé',Date_Suppresion: new Date().toUTCString()},'Suppresion éffectué avec success',IdPromoteur,'evenement',IdEvenement).then(()=>{
+                            console.log("la suppresion c'est bien passé")
+                            navigation.navigate('ListeEvent')
+                        }).catch((e)=>Alert.alert(e))
+                    }
+                }
+            ])
         }
     }
 
@@ -190,6 +350,7 @@ export default function EditEvent({route, navigation}) {
                         label="Nom de l'évènement"
                         style={styles.inputText}
                         value={nameEvent.value}
+                        editable={ statusEvent==='publié' ? false: true}
                         onChangeText={(text) => setNameEvent({ value: text, error: '' })}
                         error={!!nameEvent.error}
                         errorText={nameEvent.error}
@@ -198,6 +359,7 @@ export default function EditEvent({route, navigation}) {
                         label="Entrez le Lieu"
                         style={styles.inputText}
                         value={where.value}
+                        editable={ statusEvent==='publié' ? false: true}
                         onChangeText={(text) => setWhere({ value: text, error: '' })}
                         error={!!where.error}
                         errorText={where.error}
@@ -206,6 +368,7 @@ export default function EditEvent({route, navigation}) {
                         label="Nom du promoteur"
                         style={styles.inputText}
                         value={name.value}
+                        editable={ statusEvent==='publié' ? false: true}
                         onChangeText={(text) => setName({ value: text, error: '' })}
                         error={!!name.error}
                         errorText={name.error}
@@ -258,6 +421,7 @@ export default function EditEvent({route, navigation}) {
                     numberOfLines={4}
                     value={description.value}
                     style={styles.inputText}
+                    editable={ statusEvent==='publié' ? false: true}
                     onChangeText={(text) => setDescription({ value: text, error: '' })}
                     error={!!description.error}
                     errorText={description.error}
@@ -271,33 +435,72 @@ export default function EditEvent({route, navigation}) {
                             <Button style={styles.pickerPictureButton} mode="outlined" onPress={() => { addPictureEvent() }}>+ Ajouter une Image</Button>
                         </View>
                     </View>
-                    {galerie.length==0? null :
-                    <Animated.View style={styles.carouselSlide}>
-                        <AnimatedFlatList 
-                            scrollEventThrottle={16}
-                            showsHorizontalScrollIndicator={false}
-                            decelerationRate={0.8}
-                            disableIntervalMomentum={true}
-                            disableScrollViewPanResponder={true}
-                            snapToAlignment={'center'}
-                            horizontal={true}
-                            data={galerie}
-                            renderItem={({item, index})=>{
-                                return(
-                                    <Item data={item} index={index} scrollx={scrollx} lastIndex={galerie.length-1}/>
-                                )
-                            }}
-                            keyExtractor={(item)=>item.id}
-                            onScroll={(event)=> {
-                                setScrollx(event.nativeEvent.contentOffset.x)
-                            }}
-                        />
-                    </Animated.View>}
+                    <View>
+                        {imageLoad ? 
+                        (<View style={styles.imageLoading}>
+                            <Loading />
+                        </View>):
+                        <View>
+                            {galerie.length==0? null :
+                            <Animated.View style={styles.carouselSlide}>
+                                <AnimatedFlatList 
+                                    scrollEventThrottle={16}
+                                    showsHorizontalScrollIndicator={false}
+                                    decelerationRate={0.8}
+                                    disableIntervalMomentum={true}
+                                    disableScrollViewPanResponder={true}
+                                    snapToAlignment={'center'}
+                                    horizontal={true}
+                                    data={galerie}
+                                    renderItem={({item, index})=>{
+                                        return(
+                                            <Animated.View style={[styles.Item, {
+                                                marginLeft: index== 0 ? SIDECARD_LENGTH : SPACING,
+                                            }]}>
+                                                <Image 
+                                                    transition={true}
+                                                    source={{uri: item.image}}
+                                                    style={styles.ItemImage}
+                                                />
+                                                <TouchableOpacity onPress={()=>removePicture(item)}>
+                                                    <View style={styles.deletePicture}>
+                                                        <Ionicons name='times' color={'black'} size={22}/>
+                                                    </View>
+                                                </TouchableOpacity>
+                                            </Animated.View>
+                                        )
+                                    }}
+                                    keyExtractor={(item)=>item.id}
+                                    onScroll={(event)=> {
+                                        setScrollx(event.nativeEvent.contentOffset.x)
+                                    }}
+                                />
+                            </Animated.View>}
+                        </View>
+                        }
+                    </View>
                 </View>
                 <View style={styles.pushButton}>
-                    <Button mode="contained" onPress={() => { handlePushEvent() }}>
-                        Publier
-                    </Button>
+                    <View>
+                        <Button style={{opacity: disabled ? 0.3 : 1}} onPress={() => { handleCreateEvent() }}>
+                            <IoniconsCreate name={'content-save-cog'} color={'#414757'} size={30} />
+                        </Button>
+                    </View>
+                    <View>
+                        <Button style={{opacity: disabledPush ? 0.3 : 1}} onPress={() => { handlePushEvent() }}>
+                            <IoniconsPublish name={'publish'} color={'#00A6DB'} size={30} />
+                        </Button>
+                    </View>
+                    <View>
+                        <Button style={{opacity: disabledArchive ? 0.3 : 1}} onPress={() => { handleArchiveEvent() }}>
+                            <IoniconsArchive name={'archive'} color={'#F1C40F'} size={30} />
+                        </Button>
+                    </View>
+                    <View>
+                        <Button style={{opacity: disabledDelete ? 0.3 : 1}} onPress={() => { handleDeleteEvent() }}>
+                            <Ionicons name={'trash-alt'} color={'#f13a59'} size={28} />
+                        </Button>
+                    </View>
                 </View>
             </ScrollView>:
             <Loading />
@@ -336,8 +539,10 @@ const styles = StyleSheet.create({
     },
     pushButton: {
         width: '100%',
-        justifyContent: 'center',
-        alignItems: 'center'
+        justifyContent: 'space-around',
+        alignItems: 'center',
+        flexDirection: 'row',
+        flex: 4
     },
     galerie: {
         flexDirection: 'column',
@@ -379,5 +584,10 @@ const styles = StyleSheet.create({
         bottom: 15,
         right: 15,
         padding: 5,
+        backgroundColor: 'white',
+        borderRadius: 7
+    },
+    imageLoading: {
+        height: 200
     }
 })
