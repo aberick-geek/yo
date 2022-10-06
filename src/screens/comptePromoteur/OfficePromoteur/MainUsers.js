@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { View, Text, StyleSheet, Alert, Platform, KeyboardAvoidingView, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, Alert, Platform, KeyboardAvoidingView, ScrollView, TouchableOpacity, SafeAreaView, Linking } from "react-native";
 import TextInput from "../../../components/TextInput";
 import ListEmpty from "../../../components/ListEmpty";
 import ListPeople from "../../../components/ListPeople";
@@ -13,6 +13,7 @@ import { emailValidator } from "../../../helpers/emailValidator";
 import { insertDoc, checkDocCond, selectDoc, checkDocConds } from "../../../helpers/request";
 import { db } from "../../../config/firebase";
 import Loading from "../../../components/loading";
+import {Clipboard} from 'react-native';
 
 export default function MainUsers({navigation, route}) {
     const isFocused = useIsFocused()
@@ -30,6 +31,17 @@ export default function MainUsers({navigation, route}) {
     const [load, setLoad] = useState(true);
     const [emailCommercial, setEmailCommercial] = useState({ value: '', error: '' });
     const navigateur = useNavigation()
+    const [copiedText, setCopiedText] = useState('')
+    const copyToClipboard = () => {
+        Clipboard.setString(tokenId)
+        console.log('ok')
+        alert("Texte copié avec succes")
+    }
+    
+    const fetchCopiedText = async () => {
+    const text = await Clipboard.getString()
+    setCopiedText(text)
+    }
     navigateur.setOptions({
         tabBarBadge: data.length 
     })
@@ -129,6 +141,7 @@ export default function MainUsers({navigation, route}) {
                     <ScrollView style={styles.scrollContainer}>
                     {dataFilter.length===0 ? 
                         <ListEmpty subject="Aucun commercial trouver" addSubject /> : <ListPeople Data={dataFilter} navigator={navigation} />}
+                        
                     </ScrollView>):
                 <Loading />
                 }
@@ -173,8 +186,9 @@ export default function MainUsers({navigation, route}) {
                                                 <TouchableOpacity onPress={toggleBottomNavigationViewShare}>
                                                     <Ionicons name={'share'} color={'#00A6DB'} size={20} />
                                                 </TouchableOpacity>
-                                                <TouchableOpacity onPress={()=>console.log('bd7acbea-c1b1-46c2-aed5-3ad53abb28ba')}>
+                                                <TouchableOpacity onPress={copyToClipboard}>
                                                     <Ionicons name={'copy'} color={'#8ddbd0'} size={20} />
+                                                    
                                                 </TouchableOpacity>
                                             </View>
                                         </View>
@@ -254,11 +268,15 @@ export default function MainUsers({navigation, route}) {
                                         console.log('telegram');
                                     }}
                                     />
+                                    <Text
+                                     style={{textAlign: 'center', padding: 20, fontSize: 20,}}> whatsapp 
+                                    </Text>
                                     <SocialIcon
                                     type="whatsapp"
                                     onPress={() => {
                                         toggleBottomNavigationViewShare();
                                         console.log('instagram');
+                                        Linking.openURL('whatsapp://send?text=' + tokenId);
                                     }}
                                     />
                                 </View>
