@@ -10,10 +10,10 @@ import Button from "../../../components/Button";
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
 import { SocialIcon } from 'react-native-elements';
 import { emailValidator } from "../../../helpers/emailValidator";
-import { insertDoc, checkDocCond, selectDoc, checkDocConds } from "../../../helpers/request";
+import { insertDoc, checkDocCond, selectDoc, checkDocConds, selectSubDoc, updateDocument } from "../../../helpers/request";
 import { db } from "../../../config/firebase";
 import Loading from "../../../components/loading";
-import {Clipboard} from 'react-native';
+import {Clipboard, Linking} from 'react-native';
 
 export default function MainUsers({navigation, route}) {
     const isFocused = useIsFocused()
@@ -32,6 +32,8 @@ export default function MainUsers({navigation, route}) {
     const [emailCommercial, setEmailCommercial] = useState({ value: '', error: '' });
     const navigateur = useNavigation()
     const [copiedText, setCopiedText] = useState('')
+    const [statusEvent, setStatusEvent] = useState(false)
+
     const copyToClipboard = () => {
         Clipboard.setString(tokenId)
         console.log('ok')
@@ -66,35 +68,72 @@ export default function MainUsers({navigation, route}) {
         if(emailError){
             setEmailCommercial({ ...emailCommercial, error: emailError })
         }else{
-            const commercialCheck = false
-            checkDocConds(db,'Tokens','emailCommercial',emailCommercial.value,'IdEvenement',IdEvenement).then((result)=>
-            {
-                if(result.length == 0) {
-                    let data = {
-                        emailCommercial: emailCommercial.value,
-                        IdPromoteur: IdPromoteur,
-                        IdEvenement: IdEvenement,
-                        status: 'wait',
-                        valide: true,
-                        date: new Date().toUTCString()
-                    }
-                    setLink(true)
-                    insertDoc(db,'Tokens',data,'lien généré avec success').then((result)=> {
-                        setTokenId(result)
-                        setLinkLoading(true)
-                    })
-                } else if(result.length == 1){
-                    result.forEach((elt)=> {
+            if(statusEvent){
+                const commercialCheck = false
+                checkDocConds(db,'Tokens','emailCommercial',emailCommercial.value,'IdEvenement',IdEvenement).then((result)=>
+                {
+                    if(result.length == 0) {
+                        let data = {
+                            emailCommercial: emailCommercial.value,
+                            IdPromoteur: IdPromoteur,
+                            IdEvenement: IdEvenement,
+                            status: 'wait',
+                            valide: true,
+                            date: new Date().toUTCString()
+                        }
                         setLink(true)
-                        setTokenId(elt.id)
-                        setLinkLoading(true)
-                    })
-                } else {
-                    Alert.alert('une erreur est survenue lors de la creation du lien pour ce commercial','veuillez reprendre le procesus')
+                        insertDoc(db,'Tokens',data,'lien généré avec success').then((result)=> {
+                            setTokenId(result)
+                            setLinkLoading(true)
+                        })
+                    } else if(result.length == 1){
+                        result.forEach((elt)=> {
+                            setLink(true)
+                            setTokenId(elt.id)
+                            setLinkLoading(true)
+                        })
+                    } else {
+                        Alert.alert('une erreur est survenue lors de la creation du lien pour ce commercial','veuillez reprendre le procesus')
+                    }
+                }
+                )
+            }else{
+                Alert.alert('Attention !!!',"Vous ne pouvez pas joindre un commercial tant que l'évènement n'est pas publié")
+            }
+        }
+    }
+    const checkOption = (IdComm) => {
+        Alert.alert('Options','Que souhaitez vous faire de ce commercial',[
+            {
+                text: 'Rien',
+                style: 'cancel'
+            },
+            {
+                text: 'Le désactiver', onPress: () => {
+                    Alert.alert('Attention !!!',"Cete action est irreversible. Voulez vous vraiment allé au bout ?",[
+                        {
+                            text: 'Annulé',
+                            style: 'cancel'
+                        },
+                        {
+                            text: 'Oui Le désactiver', onPress: () => {
+                                checkDocConds(db,'Tokens','IdCommercial',IdComm,'IdEvenement',IdEvenement).then((token)=>{
+                                    if(token.length !== 1){
+                                        Alert.alert('Erreur',"Attention ! une érreur c'est produite veuillez recharger la page")
+                                    }else{
+                                        token.forEach((link)=>{
+                                            updateDocument(db,'Tokens',link.id,{status:'bloked',valide: false},"Acces bloqué avec success").then(()=>{
+                                                setLoad(!load)
+                                            })   
+                                        })
+                                    }
+                                })
+                            }
+                        }
+                    ])
                 }
             }
-            )
-        }
+        ])
     }
     useEffect(()=>{
         setRefresh(false)
@@ -114,6 +153,13 @@ export default function MainUsers({navigation, route}) {
             })
             if(result.length == 0){
                 setRefresh(true)
+            }
+        })
+        selectSubDoc(db,'Promoteurs','Evenement trouvé', IdPromoteur,'evenement',IdEvenement).then((event)=>{
+            if(event.status !== 'publié'){
+                setStatusEvent(false)
+            }else{
+                setStatusEvent(true)
             }
         })
     },[isFocused,load])
@@ -144,13 +190,8 @@ export default function MainUsers({navigation, route}) {
                             <SafeAreaView style={styles.containers}>
                                 {
                                     dataFilter.map((item, index) => (
-                                    <TouchableOpacity key={item.id} onPress={() => {
-                                        // navigation.navigate('MainEvent', {
-                                        // ItemsId: item.id,
-                                        // Name: item.name,
-                                        // Ability: true
-                                        // })
-                                        console.log(item.id)
+                                    <TouchableOpacity key={item.id} onLongPress={() => {
+                                        checkOption(item.id)
                                     }
                                     }>
                                         <View style={styles.itemContainer}>
@@ -298,14 +339,13 @@ export default function MainUsers({navigation, route}) {
                                         console.log('telegram');
                                     }}
                                     />
-                                    <Text
+                                    {/* <Text
                                      style={{textAlign: 'center', padding: 20, fontSize: 20,}}> whatsapp 
-                                    </Text>
+                                    </Text> */}
                                     <SocialIcon
                                     type="whatsapp"
                                     onPress={() => {
                                         toggleBottomNavigationViewShare();
-                                        console.log('instagram');
                                         Linking.openURL('whatsapp://send?text=' + tokenId);
                                     }}
                                     />

@@ -15,12 +15,13 @@ export default function MainPromoteur({id}) {
         }}
       >
         <Stack.Screen name="ListeEventCommercial" component={ListeEventCommercial} initialParams={{Id: id}} />
-        <Stack.Screen name="MainEventCommercial" component={MainEventCommercial} />
+        <Stack.Screen name="MainEventCommercial" component={MainEventCommercial} initialParams={{Id: id}} />
         <Stack.Screen name="OptionAccountCommercial" component={OptionAccountCommercial} 
         options={{
           Title: 'parametres',
-          headerTitle: 'parametres du compte commercial'
+          headerTitle: 'parametres du compte'
           }}
+          initialParams={{Id: id}}
           />
       </Stack.Navigator>
     </Provider>

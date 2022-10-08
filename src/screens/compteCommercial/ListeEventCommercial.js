@@ -96,7 +96,7 @@ export default function ListeEvent({ navigation,route }) {
               case "wait":
                 selectSubDoc(db,'Promoteurs','évènement trouver',results.IdPromoteur,'evenement',results.IdEvenement).then((evenement)=>{
                   setLinkLoading(false)
-                  Alert.alert("voulez vraiment joindre l'évènement "+evenement.NomEvenement+" ?","",[
+                  Alert.alert("voulez vraiment joindre l'évènement '"+evenement.NomEvenement+"' ?","",[
                   {text: 'Non', onPress: ()=>console.log('annuler')},
                   {text: 'Oui', onPress: ()=>{
                     updateDocument(db, 'Tokens', linkCommercial.value, {status: "accept", IdCommercial: IdCommercial} , "vous faites maintenant parti de l'évènement "+evenement.NomEvenement+" en tantque commercial").then(()=>{
@@ -112,12 +112,12 @@ export default function ListeEvent({ navigation,route }) {
                 break;
               case "accept":
                 setLinkLoading(false)
-                Alert.alert("vous faites déjà parti de cette évènement")
+                Alert.alert("Attention !!!","vous faites déjà parti de cette évènement")
                 setLinkCommercial({value: '', error: ''})
                 break;
               case "blocked":
                 setLinkLoading(false)
-                Alert.alert("cet évènement est inaccesible pour le moment")
+                Alert.alert("Attention !!!","ce lien n'est plus valide")
                 setLinkCommercial({value: '', error: ''})
                 break;
               default:
@@ -128,7 +128,7 @@ export default function ListeEvent({ navigation,route }) {
             }
           }else{
             setLinkLoading(false)
-            Alert.alert("l'évènement au quel vous tenté d'accédé n'est plus valide")
+            Alert.alert("Attention !!!","le lien avec lequel vous tenté d'accédé n'est plus valide")
           }
         }
       })
@@ -176,7 +176,7 @@ export default function ListeEvent({ navigation,route }) {
             <View style={styles.renderList}>
               <ScrollView>
                 {dataFilter.length == 0 ? 
-                  <ListEmpty subject="Joindre un évènement pour continuer" addSubject /> : <ListObject Data={dataFilter} navigator={navigation} screen={'MainEventCommercial'} />}
+                  <ListEmpty subject="Joindre un évènement pour continuer" addSubject /> : <ListObject Data={dataFilter} navigator={navigation} screen={'MainEventCommercial'} params={IdCommercial} />}
               </ScrollView>
             </View>
           </View>

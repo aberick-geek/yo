@@ -19,6 +19,7 @@ import Loading from '../../../components/loading'
 import { generate } from '../../../helpers/generateUniqueId'
 import { upload } from '../../../helpers/uploadePicture'
 import { useIsFocused } from '@react-navigation/native'
+import { compareObject } from '../../../helpers/compareObject'
 
 const AnimatedFlatList = Animated.createAnimatedComponent(FlatList)
 const SRC_WIDTH = Dimensions.get('window').width
@@ -44,6 +45,7 @@ export default function EditEvent({route, navigation}) {
     const [isDatePickerVisibleFin, setDatePickerVisibilityFin] = useState(false)
     const [scrollx, setScrollx]=useState(0)
     const [galerie, setGalerie]=useState([])
+    const [historique, setHistorique]=useState([])
     const [imageLoad, setImageLoad]=useState(false)
     const [disabled, setDisabled] = useState(false)
     const [disabledPush, setDisabledPush] = useState(true)
@@ -52,6 +54,7 @@ export default function EditEvent({route, navigation}) {
     const [status, setStatus] = useState('')
     const [statusEvent, setStatusEvent] = useState('')
     const [load, setLoad] = useState(true)
+    const [state, setState] = useState({evenement:'',lieu:'',promoteur:'',description:'',debut:'',fin:'',images:[]})
 
     useEffect(()=> {
         setLoading(true)
@@ -73,6 +76,7 @@ export default function EditEvent({route, navigation}) {
                     setImageLoad(true)
                     setGalerie(result.Images)
                     setImageLoad(false)
+                    setState({evenement:result.NomEvenement,lieu:result.Lieu,promoteur:result.NomPromoteur,description:result.Description,debut:result.dateDebut,fin:result.dateFin,images:result.Images})
                     switch (doc.status) {
                         case 'validé':
                             if(result.status==='en création'){
@@ -133,7 +137,6 @@ export default function EditEvent({route, navigation}) {
             }
         })
     },[load, isFocused])
-
     const showDatePickerDebut = () => {
         setDatePickerVisibilityDebut(true);
     }
@@ -159,9 +162,11 @@ export default function EditEvent({route, navigation}) {
     const addPictureEvent = () => {
         imagesPicker().then((pick)=>{
             if(pick){
+                setImageLoad(true)
                 upload('Images_evenement/',pick,"l'images a bien été ajuter a la galerie").then((picture)=>{
                     getDownloadURL(picture.ref).then((img)=>{
                         setGalerie(galerie => [...galerie, {id: generate(), image: img}]);
+                        setImageLoad(false)
                     })
                 })
             }else{
@@ -172,7 +177,7 @@ export default function EditEvent({route, navigation}) {
     const removePicture = (picture) => {
         setGalerie(galerie.filter(image => image !== picture))
     }
-    const handlePushEvent =() => {
+    const handlePushEvent = () => {
         if(disabledPush){
             if(status !== 'validé'){
                 Alert.alert('Attention !!!',"Il vous est impossible de publier un évènement car votre compte est " + status)
@@ -218,13 +223,13 @@ export default function EditEvent({route, navigation}) {
             }
         }
     }
-    const handleCreateEvent =() => {
+    const handleCreateEvent = () => {
         if(disabled){
             Alert.alert('Attention !!!',"Ils vous est impossible de créé un évènement votre compte rencontre des érreurs inattendus ")
         }else{
             const nameError = validatorInput(name.value,'le nom du promoteur ne peut etre vide')
             const whereError = validatorInput(where.value, 'vous devez indiquer un lieu')
-            const DescriptionError = validatorInput(where.value, 'ce champ ne peut étre vide')
+            const DescriptionError = validatorInput(description.value, 'ce champ ne peut étre vide')
             const dateDebutError = validatorInput(dateDebutString.value, 'vous devez indiquer une date de debut')
             const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
             const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
@@ -251,32 +256,39 @@ export default function EditEvent({route, navigation}) {
                     },"l'évènement a bien été enregistré",IdPromoteur,'evenement')
                     navigation.goBack()
                 }else{
-                    let Message = ''
-                    if(statusEvent==='en création'){
-                        Message = "Toutes les modifications apportées seront enregistrées. confirmé-vous cette operation ?"
+                    let enregistrement = { evenement: nameEvent.value,lieu:where.value,promoteur:name.value,description:description.value,debut:dateDebutString.value,fin:dateFinString.value,images: galerie }
+                    let modif = compareObject(state,enregistrement)
+                    if(modif.length === 0 ){
+                        Alert.alert('Alert', "Aucune modification n'a été apportée")
                     }else{
-                        Message="Toutes modifications apportées seront enregistrées et notifié aux visiteurs de l'évènement"
-                    }
-                    Alert.alert("Attention !!!",Message,[
-                        {
-                            text: "annuler",
-                            style: 'cancel'
-                        },
-                        {
-                            text: "oui", onPress: ()=>{
-                                updateSubDoc(db,'Promoteurs', {
-                                    Date_Modification: new Date().toUTCString(),
-                                    NomEvenement: nameEvent.value,
-                                    NomPromoteur: name.value,
-                                    Lieu: where.value,
-                                    dateDebut: dateDebutString.value,
-                                    dateFin: dateFinString.value,
-                                    Description: description.value,
-                                    Images: galerie
-                                },"les modifications apportées ont été enregistré",IdPromoteur,'evenement',IdEvenement)
-                            }
+                        if(statusEvent==='en création'){
+                            Message = "Vous tenté de modifié les données " + modif + " Toutes ces modifications apportées seront enregistrées. confirmé-vous cette operation ?"
+                        }else{
+                            Message= "Vous tenté de modifié les données " + modif + " Toutes modifications apportées seront enregistrées et notifié aux visiteurs de l'évènement"
                         }
-                    ])
+                        Alert.alert("Attention !!!",Message,[
+                            {
+                                text: "annuler",
+                                style: 'cancel'
+                            },
+                            {
+                                text: "oui", onPress: ()=>{
+                                    setHistorique(historique => [...historique, {date: new Date().toUTCString(), modification: modif}]);
+                                    updateSubDoc(db,'Promoteurs', {
+                                        Historique: historique,
+                                        NomEvenement: nameEvent.value,
+                                        NomPromoteur: name.value,
+                                        Lieu: where.value,
+                                        dateDebut: dateDebutString.value,
+                                        dateFin: dateFinString.value,
+                                        Description: description.value,
+                                        Images: galerie
+                                    },"les modifications apportées ont été enregistré",IdPromoteur,'evenement',IdEvenement).then(()=>setLoad(!load))
+                                }
+                            }
+                        ])
+                    }
+                    let Message = ''
                     
                 }
             }
@@ -436,10 +448,6 @@ export default function EditEvent({route, navigation}) {
                         </View>
                     </View>
                     <View>
-                        {imageLoad ? 
-                        (<View style={styles.imageLoading}>
-                            <Loading />
-                        </View>):
                         <View>
                             {galerie.length==0? null :
                             <Animated.View style={styles.carouselSlide}>
@@ -457,16 +465,24 @@ export default function EditEvent({route, navigation}) {
                                             <Animated.View style={[styles.Item, {
                                                 marginLeft: index== 0 ? SIDECARD_LENGTH : SPACING,
                                             }]}>
-                                                <Image 
-                                                    transition={true}
-                                                    source={{uri: item.image}}
-                                                    style={styles.ItemImage}
-                                                />
-                                                <TouchableOpacity onPress={()=>removePicture(item)}>
-                                                    <View style={styles.deletePicture}>
-                                                        <Ionicons name='times' color={'black'} size={22}/>
+                                                {
+                                                imageLoad ? 
+                                                    (<View style={styles.imageLoading}>
+                                                        <Loading />
+                                                    </View>):
+                                                    <View>
+                                                        <Image 
+                                                            transition={true}
+                                                            source={{uri: item.image}}
+                                                            style={styles.ItemImage}
+                                                        />
+                                                        <TouchableOpacity onPress={()=>removePicture(item)}>
+                                                            <View style={styles.deletePicture}>
+                                                                <Ionicons name='times' color={'black'} size={22}/>
+                                                            </View>
+                                                        </TouchableOpacity>
                                                     </View>
-                                                </TouchableOpacity>
+                                                }
                                             </Animated.View>
                                         )
                                     }}
@@ -477,7 +493,6 @@ export default function EditEvent({route, navigation}) {
                                 />
                             </Animated.View>}
                         </View>
-                        }
                     </View>
                 </View>
                 <View style={styles.pushButton}>

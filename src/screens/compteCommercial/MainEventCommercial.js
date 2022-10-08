@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { View, Text, StyleSheet, Platform, TouchableOpacity } from 'react-native'
+import React, { useState, useEffect } from 'react'
+import { View, Text, StyleSheet, Platform, TouchableOpacity, Image } from 'react-native'
 import { Provider } from 'react-native-paper'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import Ionicons from 'react-native-vector-icons/Ionicons'
@@ -8,18 +8,34 @@ import { useNavigation } from '@react-navigation/native'
 import { theme } from '../../core/theme'
 import { Scanner, MainUsers } from './OfficeCommercial'
 import { imagePicker } from "../../helpers/ImagePicker";
+import { imagesPicker } from '../../helpers/imagesPicker'
+import Loading from '../../components/loading'
+import { upload } from '../../helpers/uploadePicture'
+import { selectDoc } from '../../helpers/request'
+import { updateDocument } from '../../helpers/request'
+import { getDownloadURL } from 'firebase/storage'
+import { db } from '../../config/firebase'
 
 const tab = createBottomTabNavigator()
 
-const entreprise = 'Nobisoft'
-
 export default function MainCommercialEvent({ route }) {
   const IDEvent = route.params.ItemsId
-  const Name = route.params.Name
+  const IDCommercial = route.params.Id
   const Ability = route.params.Ability
   const [isPicture, setIsPicture] = useState(false)
   const [profil, setProfil] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [nomCommercial, setNomCommercial] = useState('')
   const navigateur = useNavigation()
+
+  useEffect(()=>{
+    selectDoc(db,'Commercial',IDCommercial).then((commercial)=>{
+      setNomCommercial(commercial.Nom)
+      setProfil(commercial.Profil)
+      setLoading(true)
+    }).catch((e)=>{console.log(e)})
+  },[])
+
   navigateur.setOptions({
     headerStyle: {
       backgroundColor: '#00A6DB',
@@ -29,26 +45,40 @@ export default function MainCommercialEvent({ route }) {
     headerRight: () => {
       return (
         <View style={styles.container}>
-          <Text style={styles.text}>{entreprise}</Text>
-          <View>
-            <ProfilePicture
-              isPicture={isPicture}
-              requirePicture={require("../../assets/Project.jpg")}
-              backgroundColor="#D9D9D9"
-              user={entreprise}
-              shape="circle"
+          <Text style={styles.text}>{nomCommercial}</Text>
+          {loading ?
+          (<View>
+            <Image 
+            style={styles.profil}
+              source={{uri: profil}}
             />
             <TouchableOpacity
-              onPress={async () => {
-                let image = await imagePicker('profils/','Votre profil a été mise a jour')
-                setProfil(image)
-                console.log(profil)
-                setIsPicture(true)
+              onPress={() => {
+                imagesPicker('profils_commercials/','Votre profil a été mise a jour').then((image)=>{
+                  if(image){
+                    setLoading(false)
+                    upload('profils_commercials/',image,"l'images a bien été ajuter a la galerie").then((picture)=>{
+                      getDownloadURL(picture.ref).then((img)=>{
+                        updateDocument(db,'Commercial',IDCommercial,{Profil: img},'votre Profil a bien été mise a jour').then(()=>{
+                        setProfil(img)
+                        setLoading(true)
+                      }).catch((e)=>{
+                        setLoading(false)
+                        console.log(e)
+                      })
+                    })
+                  })
+                } else{
+                    console.log('aucune image selectionné')
+                  }
+                }).catch((e)=>Alert.alert(e))
               }}
             >
-              <Ionicons style={styles.camera} name="camera-sharp" color={'gray'} size={20} />
+              <Ionicons style={styles.camera} name="camera-sharp" color={'#fff'} size={20} />
             </TouchableOpacity>
-          </View>
+          </View>):
+          <Loading col={true}/>
+          }
         </View>
       )
     },
@@ -123,13 +153,18 @@ const styles = StyleSheet.create({
   },
   camera: {
     position: 'absolute',
-    bottom: 0,
-    right: 0,
+    bottom: -2,
+    right: -10,
   },
   backMenu: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  profil: {
+    height: Platform.OS==='android'? 50: 50,
+    width: Platform.OS==='android'? 50: 50,
+    borderRadius: Platform.OS==='android'? 50: 50
   },
 })

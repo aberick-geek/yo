@@ -50,10 +50,15 @@ export default function MainPromoteurEvent({ route }) {
               onPress={() => {
                 imagesPicker('profils/','Votre profil a été mise a jour').then((image)=>{
                   if(image){
-                    upload('Profils/',image,"l'images a bien été ajuter a la galerie").then((picture)=>{
+                    setLoading(false)
+                    upload('profils/',image,"l'images a bien été ajuter a la galerie").then((picture)=>{
                       getDownloadURL(picture.ref).then((img)=>{
                         updateDocument(db,'Promoteurs',IDPromoteur,{Profil: img},'votre Profil a bien été mise a jour').then(()=>{
                         setProfil(img)
+                        setLoading(true)
+                      }).catch((e)=>{
+                        setLoading(true)
+                        console.log(e)
                       })
                     })
                   })
