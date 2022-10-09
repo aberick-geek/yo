@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react'
-import { View, Text, StyleSheet, ScrollView, Platform, TouchableOpacity, FlatList, Dimensions, Alert } from "react-native"
+import { View, Text, StyleSheet, ScrollView, Platform, TouchableOpacity, FlatList, Dimensions, Alert, SafeAreaView } from "react-native"
 import Background from '../../../components/Background'
 import Header from '../../../components/Header'
 import TextInput from "../../../components/TextInput"
 import Button from "../../../components/Button"
 import DateTimePickerModal from "react-native-modal-datetime-picker"
 import Ionicons from 'react-native-vector-icons/FontAwesome5'
+import IoniconsDesign from 'react-native-vector-icons/AntDesign'
 import IoniconsArchive from 'react-native-vector-icons/Foundation'
 import IoniconsPublish from 'react-native-vector-icons/Entypo'
 import IoniconsCreate from 'react-native-vector-icons/MaterialCommunityIcons'
@@ -55,6 +56,7 @@ export default function EditEvent({route, navigation}) {
     const [statusEvent, setStatusEvent] = useState('')
     const [load, setLoad] = useState(true)
     const [state, setState] = useState({evenement:'',lieu:'',promoteur:'',description:'',debut:'',fin:'',images:[]})
+    const [tarif, setTarif] = useState([{type: {value:'classique',error:''},prix:{value:'1000',error:''},place:{value:'100',error:''},id: '1f23'},{type: {value:'premium',error:''},prix:{value:'5000',error:''},place:{value:'500',error:''},id: '1a23'}])
 
     useEffect(()=> {
         setLoading(true)
@@ -438,6 +440,110 @@ export default function EditEvent({route, navigation}) {
                     error={!!description.error}
                     errorText={description.error}
                 />
+                <View style={styles.tarif}>
+                    <View style={styles.tarifLabel}>
+                            <Text style={styles.tarifTitle}>Les Tarifs</Text>
+                            <View style={styles.tarifButton} >
+                                <TouchableOpacity onPress={()=>{console.log(tarif.length)}}>
+                                    <IoniconsDesign name='plus' size={22} color={'#00A6DB'}/>
+                                </TouchableOpacity>
+                            </View>
+                    </View>
+                    {/* 
+                    <View style={styles.tarifBody}>
+                        <View style={styles.tarifInput}>
+                            <TextInput
+                                label="type"
+                                error={!!dateFinString.error}
+                                errorText={dateFinString.error}
+                            />
+                        </View>
+                        <View style={styles.tarifInput}>
+                            <TextInput
+                                label="prix"
+                                error={!!dateFinString.error}
+                                errorText={dateFinString.error}
+                            />
+                        </View>
+                        <View style={styles.tarifInput}>
+                            <TextInput
+                                label="places disponibles"
+                                error={!!dateFinString.error}
+                                errorText={dateFinString.error}
+                            />
+                        </View>
+                        <View>
+                            <IoniconsDesign name={'close'} color={'gray'} size={22} />
+                        </View>
+                    </View>
+                    <View style={styles.tarifBody}>
+                        <View style={styles.tarifInput}>
+                            <TextInput
+                                label="type"
+                                error={!!dateFinString.error}
+                                errorText={dateFinString.error}
+                            />
+                        </View>
+                        <View style={styles.tarifInput}>
+                            <TextInput
+                                label="prix"
+                                error={!!dateFinString.error}
+                                errorText={dateFinString.error}
+                            />
+                        </View>
+                        <View style={styles.tarifInput}>
+                            <TextInput
+                                label="places disponibles"
+                                error={!!dateFinString.error}
+                                errorText={dateFinString.error}
+                            />
+                        </View>
+                        <View>
+                            <IoniconsDesign name={'close'} color={'gray'} size={22} />
+                        </View>
+                    </View> */}
+                    <SafeAreaView>
+                        <FlatList
+                            data={tarif}
+                            renderItem={({item, index})=>{
+                                return(
+                                    <View style={styles.tarifBody}>
+                                        <View style={styles.tarifInput}>
+                                            <TextInput
+                                                label="type"
+                                                value={item.type.value}
+                                                error={!!item.type.error}
+                                                errorText={item.type.error}
+                                            />
+                                        </View>
+                                        <View style={styles.tarifInput}>
+                                            <TextInput
+                                                label="prix"
+                                                keyboardType="numeric"
+                                                value={item.prix.value}
+                                                error={!!item.prix.error}
+                                                errorText={item.prix.error}
+                                            />
+                                        </View>
+                                        <View style={styles.tarifInput}>
+                                            <TextInput
+                                                label="places disponibles"
+                                                keyboardType="numeric"
+                                                value={item.place.value}
+                                                error={!!item.place.error}
+                                                errorText={item.place.error}
+                                            />
+                                        </View>
+                                        <View>
+                                            <IoniconsDesign name={'close'} color={'gray'} size={22} />
+                                        </View>
+                                    </View>
+                                )}
+                            }
+                            keyExtractor={(item)=>item.id}
+                        />
+                    </SafeAreaView>
+                </View>
                 <View style={styles.galerie}> 
                     <View style={styles.galerieLabel}>
                         <View style={styles.textLabel}>
@@ -457,7 +563,7 @@ export default function EditEvent({route, navigation}) {
                                     decelerationRate={0.8}
                                     disableIntervalMomentum={true}
                                     disableScrollViewPanResponder={true}
-                                    snapToAlignment={'center'}
+                                    snapToAlignmennt={'center'}
                                     horizontal={true}
                                     data={galerie}
                                     renderItem={({item, index})=>{
@@ -478,7 +584,7 @@ export default function EditEvent({route, navigation}) {
                                                         />
                                                         <TouchableOpacity onPress={()=>removePicture(item)}>
                                                             <View style={styles.deletePicture}>
-                                                                <Ionicons name='times' color={'black'} size={22}/>
+                                                                <IoniconsDesign name='close' color={'black'} size={22}/>
                                                             </View>
                                                         </TouchableOpacity>
                                                     </View>
@@ -604,5 +710,35 @@ const styles = StyleSheet.create({
     },
     imageLoading: {
         height: 200
+    },
+    tarif: {
+        width: '100%',
+        marginVertical: 10
+    },
+    tarifTitle: {
+        fontSize: 20,
+        fontWeight: '600',
+        color: 'gray'
+    },
+    tarifBody: {
+        width: '100%',
+        flex: 4,
+        flexDirection: 'row',
+        justifyContent: "space-around",
+        alignItems: 'center'
+    },
+    tarifInput: {
+        width: '27%'
+    },
+    tarifLabel: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 10,
+        marginHorizontal: 10,
+    },
+    tarifButton: {
+        width: "10%",
+        paddingVertical: 5,
+        marginHorizontal: 10
     }
 })
