@@ -55,7 +55,7 @@ export default function EditEvent({route, navigation}) {
     const [status, setStatus] = useState('')
     const [statusEvent, setStatusEvent] = useState('')
     const [load, setLoad] = useState(true)
-    const [state, setState] = useState({evenement:'',lieu:'',promoteur:'',description:'',debut:'',fin:'',images:[]})
+    const [state, setState] = useState({evenement:'',lieu:'',promoteur:'',description:'',debut:'',fin:'',images:[], tarif: []})
     const [tarif, setTarif] = useState([{type: {value:'classique',error:''},prix:{value:'1000',error:''},place:{value:'100',error:''},id: '1f23'},{type: {value:'premium',error:''},prix:{value:'5000',error:''},place:{value:'500',error:''},id: '1a23'}])
 
     useEffect(()=> {
@@ -78,7 +78,8 @@ export default function EditEvent({route, navigation}) {
                     setImageLoad(true)
                     setGalerie(result.Images)
                     setImageLoad(false)
-                    setState({evenement:result.NomEvenement,lieu:result.Lieu,promoteur:result.NomPromoteur,description:result.Description,debut:result.dateDebut,fin:result.dateFin,images:result.Images})
+                    setTarif(result.GrilleTarifaire)
+                    setState({evenement:result.NomEvenement,lieu:result.Lieu,promoteur:result.NomPromoteur,description:result.Description,debut:result.dateDebut,fin:result.dateFin,images:result.Images,tarif:result.GrilleTarifaire})
                     switch (doc.status) {
                         case 'validé':
                             if(result.status==='en création'){
@@ -139,6 +140,24 @@ export default function EditEvent({route, navigation}) {
             }
         })
     },[load, isFocused])
+    const tarifError = (grille) => {
+        let result = false
+        grille.forEach((element, index) => {
+            if(element.type.value === '' || element.prix.value < 100){
+                result = true
+            }
+        });
+        return result
+    }
+    const errorType = (type) => {
+        if (!type) return "incorrect"
+        return ''
+    }
+    const errorPrix = (prix) => {
+        if (!prix) return "incorrect"
+        if(prix<100) return 'inferieur a 100 XAF'
+        return ''
+    }
     const showDatePickerDebut = () => {
         setDatePickerVisibilityDebut(true);
     }
@@ -160,6 +179,17 @@ export default function EditEvent({route, navigation}) {
         setDateDebut(date)
         setDateDebutString({ value: date.toUTCString(), error: '' })
         hideDatePickerDebut();
+    }
+    const addTarif = () => {
+        setTarif(tarif => [...tarif, {type: {value:'',error:''},prix:{value:'',error:''},place:{value:'',error:''},id: generate()}])
+        console.log(tarif)
+    }
+    const removeTarif = (id) => {
+        if(tarif.length === 1){
+            Alert.alert('Attention !!!',"un évènement doit avoir au moins un tarif")
+        }else{
+            setTarif(tarif.filter(elt => elt.id !== id))
+        }
     }
     const addPictureEvent = () => {
         imagesPicker().then((pick)=>{
@@ -193,13 +223,16 @@ export default function EditEvent({route, navigation}) {
             const dateDebutError = validatorInput(dateDebutString.value, 'vous devez indiquer une date de debut')
             const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
             const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
-            if (nameError || whereError || DescriptionError || dateDebutError || dateFinError || nameEventError) {
+            if (nameError || whereError || DescriptionError || dateDebutError || dateFinError || nameEventError || tarifError(tarif)) {
                 setName({ ...name, error: nameError })
                 setWhere({ ...where, error: whereError })
                 setDescription({ ...description, error: DescriptionError })
-              setDateDebutString({ ...dateDebut, error: dateDebutError })
-              setDateFinString({ ...dateFin, error: dateFinError })
-              setNameEvent({ ...nameEvent, error: nameEventError })
+                setDateDebutString({ ...dateDebut, error: dateDebutError })
+                setDateFinString({ ...dateFin, error: dateFinError })
+                setNameEvent({ ...nameEvent, error: nameEventError })
+                if(tarifError(tarif)){
+                    Alert.alert("Attention !!!","vous n'avez pas bien rempli la grille, les champs type et prix sont obligatoires et le prix est une valeur superieur a 100")
+                }
               return
             }else{
                 if(!ability){
@@ -212,7 +245,8 @@ export default function EditEvent({route, navigation}) {
                         dateFin: dateFinString.value,
                         Description: description.value,
                         Images: galerie,
-                        status: 'publié'
+                        status: 'publié',
+                        GrilleTarifaire: tarif,
                     },"l'évènement a bien été publié",IdPromoteur,'evenement')
                     navigation.goBack()
                 }else{
@@ -235,13 +269,16 @@ export default function EditEvent({route, navigation}) {
             const dateDebutError = validatorInput(dateDebutString.value, 'vous devez indiquer une date de debut')
             const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
             const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
-            if (nameError || whereError || DescriptionError || dateDebutError || dateFinError || nameEventError) {
+            if (nameError || whereError || DescriptionError || dateDebutError || dateFinError || nameEventError || tarifError(tarif)) {
                 setName({ ...name, error: nameError })
                 setWhere({ ...where, error: whereError })
                 setDescription({ ...description, error: DescriptionError })
-              setDateDebutString({ ...dateDebut, error: dateDebutError })
-              setDateFinString({ ...dateFin, error: dateFinError })
-              setNameEvent({ ...nameEvent, error: nameEventError })
+                setDateDebutString({ ...dateDebut, error: dateDebutError })
+                setDateFinString({ ...dateFin, error: dateFinError })
+                setNameEvent({ ...nameEvent, error: nameEventError })
+                if(tarifError(tarif)){
+                    Alert.alert("Attention !!!","vous n'avez pas bien rempli la grille, les champs type et prix sont obligatoires et le prix est une valeur superieur a 100")
+                }
               return
             }else{
                 if(!ability){
@@ -254,11 +291,12 @@ export default function EditEvent({route, navigation}) {
                         dateFin: dateFinString.value,
                         Description: description.value,
                         Images: galerie,
-                        status: 'en création'
+                        status: 'en création',
+                        GrilleTarifaire: tarif,
                     },"l'évènement a bien été enregistré",IdPromoteur,'evenement')
                     navigation.goBack()
                 }else{
-                    let enregistrement = { evenement: nameEvent.value,lieu:where.value,promoteur:name.value,description:description.value,debut:dateDebutString.value,fin:dateFinString.value,images: galerie }
+                    let enregistrement = { evenement: nameEvent.value,lieu:where.value,promoteur:name.value,description:description.value,debut:dateDebutString.value,fin:dateFinString.value,images: galerie,tarif: tarif }
                     let modif = compareObject(state,enregistrement)
                     if(modif.length === 0 ){
                         Alert.alert('Alert', "Aucune modification n'a été apportée")
@@ -284,7 +322,8 @@ export default function EditEvent({route, navigation}) {
                                         dateDebut: dateDebutString.value,
                                         dateFin: dateFinString.value,
                                         Description: description.value,
-                                        Images: galerie
+                                        Images: galerie,
+                                        GrilleTarifaire: tarif,
                                     },"les modifications apportées ont été enregistré",IdPromoteur,'evenement',IdEvenement).then(()=>setLoad(!load))
                                 }
                             }
@@ -444,64 +483,11 @@ export default function EditEvent({route, navigation}) {
                     <View style={styles.tarifLabel}>
                             <Text style={styles.tarifTitle}>Les Tarifs</Text>
                             <View style={styles.tarifButton} >
-                                <TouchableOpacity onPress={()=>{console.log(tarif.length)}}>
+                                <TouchableOpacity onPress={()=>{addTarif()}}>
                                     <IoniconsDesign name='plus' size={22} color={'#00A6DB'}/>
                                 </TouchableOpacity>
                             </View>
                     </View>
-                    {/* 
-                    <View style={styles.tarifBody}>
-                        <View style={styles.tarifInput}>
-                            <TextInput
-                                label="type"
-                                error={!!dateFinString.error}
-                                errorText={dateFinString.error}
-                            />
-                        </View>
-                        <View style={styles.tarifInput}>
-                            <TextInput
-                                label="prix"
-                                error={!!dateFinString.error}
-                                errorText={dateFinString.error}
-                            />
-                        </View>
-                        <View style={styles.tarifInput}>
-                            <TextInput
-                                label="places disponibles"
-                                error={!!dateFinString.error}
-                                errorText={dateFinString.error}
-                            />
-                        </View>
-                        <View>
-                            <IoniconsDesign name={'close'} color={'gray'} size={22} />
-                        </View>
-                    </View>
-                    <View style={styles.tarifBody}>
-                        <View style={styles.tarifInput}>
-                            <TextInput
-                                label="type"
-                                error={!!dateFinString.error}
-                                errorText={dateFinString.error}
-                            />
-                        </View>
-                        <View style={styles.tarifInput}>
-                            <TextInput
-                                label="prix"
-                                error={!!dateFinString.error}
-                                errorText={dateFinString.error}
-                            />
-                        </View>
-                        <View style={styles.tarifInput}>
-                            <TextInput
-                                label="places disponibles"
-                                error={!!dateFinString.error}
-                                errorText={dateFinString.error}
-                            />
-                        </View>
-                        <View>
-                            <IoniconsDesign name={'close'} color={'gray'} size={22} />
-                        </View>
-                    </View> */}
                     <SafeAreaView>
                         <FlatList
                             data={tarif}
@@ -512,15 +498,21 @@ export default function EditEvent({route, navigation}) {
                                             <TextInput
                                                 label="type"
                                                 value={item.type.value}
+                                                onChangeText={(text)=>setTarif(
+                                                    tarif.map(elt => elt.id === item.id ? {...elt,type: {value: text, error: ''}}: elt)
+                                                )}
                                                 error={!!item.type.error}
                                                 errorText={item.type.error}
                                             />
                                         </View>
                                         <View style={styles.tarifInput}>
                                             <TextInput
-                                                label="prix"
+                                                label="prix en XAF"
                                                 keyboardType="numeric"
                                                 value={item.prix.value}
+                                                onChangeText={(text)=>setTarif(
+                                                    tarif.map(elt => elt.id === item.id ? {...elt,prix: {value: text, error: ''}}: elt)
+                                                )}
                                                 error={!!item.prix.error}
                                                 errorText={item.prix.error}
                                             />
@@ -529,14 +521,19 @@ export default function EditEvent({route, navigation}) {
                                             <TextInput
                                                 label="places disponibles"
                                                 keyboardType="numeric"
+                                                onChangeText={(text)=>setTarif(
+                                                    tarif.map(elt => elt.id === item.id ? {...elt,place: {value: text, error: ''}}: elt)
+                                                )}
                                                 value={item.place.value}
                                                 error={!!item.place.error}
                                                 errorText={item.place.error}
                                             />
                                         </View>
-                                        <View>
-                                            <IoniconsDesign name={'close'} color={'gray'} size={22} />
-                                        </View>
+                                        <TouchableOpacity onPress={()=>{removeTarif(item.id)}}>
+                                            <View>
+                                                <IoniconsDesign name={'close'} color={'gray'} size={22} />
+                                            </View>
+                                        </TouchableOpacity>
                                     </View>
                                 )}
                             }
