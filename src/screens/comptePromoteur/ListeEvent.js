@@ -18,10 +18,12 @@ import ListObject from '../../components/ListObject'
 import Bottombutton from '../../components/Bottombutton'
 import Header from '../../components/Header'
 import Ionicons from 'react-native-vector-icons/FontAwesome5';
+import IoniconsDesign from 'react-native-vector-icons/AntDesign';
 import { db } from '../../config/firebase'
 import { selectDoc, selectSubCol, updateDocument } from '../../helpers/request'
 import { useIsFocused } from '@react-navigation/native';
 import Loading from '../../components/loading'
+import { Badge } from 'react-native-paper';
 
 
 export default function ListeEvent({  route, navigation }) {
@@ -159,15 +161,15 @@ export default function ListeEvent({  route, navigation }) {
                                 <View>
                                   {
                                     item.status === 'publié' ?
-                                    (<Text numberOfLines={1} style={styles.subtitle}>publié {item.Date_Publication}</Text>):
+                                    (<View style={{width: '100%',flexDirection: 'row'}}><Badge style={{backgroundColor: 'green'}} size={10} /><Text numberOfLines={1} style={styles.subtitle}>publié {item.Date_Publication}</Text></View>):
                                       item.status === 'archivé' ?
-                                      (<Text numberOfLines={1} style={styles.subtitle}>archivé {item.Date_Archivage}</Text>):
-                                      (<Text numberOfLines={1} style={styles.subtitle}>en  création dépuis {item.Date_Creation}</Text>)
+                                      (<View style={{width: '100%',flexDirection: 'row'}}><Badge style={{backgroundColor: '#F1C40F'}} size={10} /><Text numberOfLines={1} style={styles.subtitle}>archivé {item.Date_Archivage}</Text></View>):
+                                      (<View style={{width: '100%',flexDirection: 'row'}}><Badge style={{backgroundColor: '#00A6DB'}} size={10} /><Text numberOfLines={1} style={styles.subtitle}>en  création dépuis {item.Date_Creation}</Text></View>)
                                   }
                                 </View>
                               </View>
                               <View style={styles.ChevronIcon}>
-                                <Ionicons name='angle-right' size={20} color={'gray'} />
+                                <IoniconsDesign name='right' size={20} color={'gray'} />
                               </View>
                             </View>
                           </TouchableOpacity>

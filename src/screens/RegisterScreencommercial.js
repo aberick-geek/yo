@@ -78,12 +78,12 @@ export default function RegisterScreen({ navigation }) {
             }) },
           ])
         }else if(doc.data().state == 'supprimé'){
-          Alert.alert("ce compte a été supprimé aucun acces n'est autorisé")
+          Alert.alert("Attention !!!","ce compte a été supprimé aucun acces n'est autorisé")
         }
       })
     }else
     {
-      Alert.alert("cette adresse mail est suspect veuillez utilisé un autre pour pouvoir poursuivre l'inscription")
+      Alert.alert("Attention !!!","cette adresse mail est suspect veuillez utilisé un autre pour pouvoir poursuivre l'inscription")
     }
     // const date = new Date()
     // // const socialnameError = socialnameValidator(socialname.value)

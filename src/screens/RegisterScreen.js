@@ -69,7 +69,7 @@ export default function RegisterScreen({ navigation }) {
               routes: [{ name: 'Dashboard', params: {id: doc.id} }],
             })
             return doc
-          }).catch((error) => Alert.alert(error))
+          }).catch((error) => Alert.alert('Erreur',error))
         })
     }else if(querySnapshot.size == 1)
     {
@@ -87,12 +87,12 @@ export default function RegisterScreen({ navigation }) {
             }) },
           ])
         }else if(doc.data().state == 'supprimé'){
-          Alert.alert("ce compte a été supprimé aucun acces n'est autorisé")
+          Alert.alert("Attention !!!","ce compte a été supprimé aucun acces n'est autorisé")
         }
       })
     }
     else {
-      Alert.alert("cette adresse mail est suspect veuillez utilisé un autre pour pouvoir poursuivre l'inscription")
+      Alert.alert("Attention !!!","cette adresse mail est suspect veuillez utilisé un autre pour pouvoir poursuivre l'inscription")
     }
   }
  

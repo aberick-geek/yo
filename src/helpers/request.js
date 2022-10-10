@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 export async function insertSubDoc(db, Collection, data,MsgWin, IdDoc,subCollection){
     const col = collection(db, Collection);
     try {
-        const docRef = await addDoc(collection(col,IdDoc, subCollection), data).then(Alert.alert(MsgWin)).catch(e=>Alert.alert(e))
+        const docRef = await addDoc(collection(col,IdDoc, subCollection), data).then(Alert.alert('Alerte !!!',MsgWin)).catch(e=>Alert.alert(e))
         return docRef.id
     } catch (e) {
         alert("Erreur lors de l'enregistrement de l'évènement")
@@ -18,13 +18,13 @@ export async function updateSubDoc(db, col, data,MsgWin, IdDoc,subCollection, Id
     const Collection = collection(db, col );
     const subCollectionRef = collection(Collection,IdDoc, subCollection)
     const DocRef = doc(subCollectionRef,IdSubDoc)
-    await updateDoc(DocRef,data).then(Alert.alert(MsgWin))
+    await updateDoc(DocRef,data).then(Alert.alert('Attntion !!!',MsgWin))
 }
 
 export async function updateDocument(db, col, IdDoc, data, MsgWin){
     const Collection = collection(db, col );
     const DocRef = doc(Collection,IdDoc)
-    await updateDoc(DocRef,data).then(Alert.alert(MsgWin))
+    await updateDoc(DocRef,data).then(Alert.alert('Attention !!!',MsgWin))
 }
 
 export async function selectSubDoc(db, col, MsgWin, IdDoc,subCollection, IdSubDoc){
@@ -54,7 +54,7 @@ export async function selectCol(db,col){
 export async function insertDoc(db, col, data, MsgWin){
     const Collection = collection(db, col);
     try {
-        const docRef = await addDoc(Collection, data).then(console.log(MsgWin)).catch(e=>Alert.alert(e))
+        const docRef = await addDoc(Collection, data).then(console.log(MsgWin)).catch(e=>Alert.alert('Erreur',e))
         return docRef.id
     } catch (e) {
         console.error("Erreur lors de l'ajout du document: ", e);

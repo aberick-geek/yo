@@ -89,14 +89,14 @@ export default function ListeEvent({ navigation,route }) {
       selectDoc(db,'Tokens',linkCommercial.value).then((results)=>{
         if(!results){
           setLinkLoading(false)
-          Alert.alert("vérifié le lien que vous avez entré il est incorrect"," ou bien il ne vous est pas attribué")
+          Alert.alert("Attention !!!","vérifié le lien que vous avez entré il est incorrect ou bien il ne vous est pas attribué")
         }else{
           if(results.valide){
             switch (results.status) {
               case "wait":
                 selectSubDoc(db,'Promoteurs','évènement trouver',results.IdPromoteur,'evenement',results.IdEvenement).then((evenement)=>{
                   setLinkLoading(false)
-                  Alert.alert("voulez vraiment joindre l'évènement '"+evenement.NomEvenement+"' ?","",[
+                  Alert.alert("Attention !!!", "voulez vraiment joindre l'évènement '"+evenement.NomEvenement+"' ?","",[
                   {text: 'Non', onPress: ()=>console.log('annuler')},
                   {text: 'Oui', onPress: ()=>{
                     updateDocument(db, 'Tokens', linkCommercial.value, {status: "accept", IdCommercial: IdCommercial} , "vous faites maintenant parti de l'évènement "+evenement.NomEvenement+" en tantque commercial").then(()=>{

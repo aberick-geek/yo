@@ -66,11 +66,11 @@ export default function LoginScreencommercial({ navigation }) {
           }
         }
         else if(doc.data().state === 'supprimé'){
-          Alert.alert("ce compte a été supprimé aucun acces n'est autorisé")
+          Alert.alert("Attention !!!","ce compte a été supprimé aucun acces n'est autorisé")
         }
       })
     }else{
-      Alert.alert("cette adresse mail est signalé comme suspect veuillez vous inscrire avec une adresse mail autre")
+      Alert.alert("Attention !!!","cette adresse mail est signalé comme suspect veuillez vous inscrire avec une adresse mail autre")
     }
   }
 
