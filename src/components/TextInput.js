@@ -25,16 +25,21 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     marginVertical: 2,
+    paddingVertical: 10
   },
   input: {
     backgroundColor: theme.colors.surface,
-    
   },
   description: {
-    fontSize: 13,
-    color: theme.colors.secondary,
-    paddingTop: 8,
-    
+    fontSize: 16,
+    color: theme.colors.primary,
+    alignSelf: 'flex-end',
+    marginRight: 10,
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: theme.colors.surface,
+    paddingHorizontal: 2
   },
   error: {
     fontSize: 13,

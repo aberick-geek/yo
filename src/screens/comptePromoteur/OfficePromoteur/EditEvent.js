@@ -140,6 +140,7 @@ export default function EditEvent({route, navigation}) {
             }
         })
     },[load, isFocused])
+
     const tarifError = (grille) => {
         let result = false
         grille.forEach((element, index) => {
@@ -196,11 +197,15 @@ export default function EditEvent({route, navigation}) {
             if(pick){
                 setImageLoad(true)
                 upload('Images_evenement/',pick,"l'images a bien été ajuter a la galerie").then((picture)=>{
-                    getDownloadURL(picture.ref).then((img)=>{
-                        setGalerie(galerie => [...galerie, {id: generate(), image: img}]);
-                        setImageLoad(false)
-                    })
-                })
+                    if(picture.type === 'error'){
+                        Alert.alert('Erreur !!!', " Un problème du au réseau est survenue veuillez rééssayer")
+                    }else{
+                        getDownloadURL(picture.ref).then((img)=>{
+                            setGalerie(galerie => [...galerie, {id: generate(), image: img}]);
+                            setImageLoad(false)
+                        }).catch(e=>console.log(e))
+                    }
+                }).catch(e=>console.log(e))
             }else{
                 console.log('aucune photo prise')
             }
@@ -219,7 +224,7 @@ export default function EditEvent({route, navigation}) {
         }else{
             const nameError = validatorInput(name.value,'le nom du promoteur ne peut etre vide')
             const whereError = validatorInput(where.value, 'vous devez indiquer un lieu')
-            const DescriptionError = validatorInput(where.value, 'ce champ ne peut étre vide')
+            const DescriptionError = validatorInput(where.value, 'ce champ ne peut étre vide', 200)
             const dateDebutError = validatorInput(dateDebutString.value, 'vous devez indiquer une date de debut')
             const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
             const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
@@ -265,7 +270,7 @@ export default function EditEvent({route, navigation}) {
         }else{
             const nameError = validatorInput(name.value,'le nom du promoteur ne peut etre vide')
             const whereError = validatorInput(where.value, 'vous devez indiquer un lieu')
-            const DescriptionError = validatorInput(description.value, 'ce champ ne peut étre vide')
+            const DescriptionError = validatorInput(description.value, 'ce champ ne peut étre vide', 200)
             const dateDebutError = validatorInput(dateDebutString.value, 'vous devez indiquer une date de debut')
             const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
             const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
@@ -298,9 +303,11 @@ export default function EditEvent({route, navigation}) {
                 }else{
                     let enregistrement = { evenement: nameEvent.value,lieu:where.value,promoteur:name.value,description:description.value,debut:dateDebutString.value,fin:dateFinString.value,images: galerie,tarif: tarif }
                     let modif = compareObject(state,enregistrement)
+                    console.log(enregistrement ,compareObject(state,enregistrement))
                     if(modif.length === 0 ){
                         Alert.alert('Alert', "Aucune modification n'a été apportée")
                     }else{
+                        setHistorique(historique => [...historique, {date: new Date().toUTCString(), modification: compareObject(state,enregistrement)}]);
                         if(statusEvent==='en création'){
                             Message = "Vous tenté de modifié les données " + modif + " Toutes ces modifications apportées seront enregistrées. confirmé-vous cette operation ?"
                         }else{
@@ -313,7 +320,6 @@ export default function EditEvent({route, navigation}) {
                             },
                             {
                                 text: "oui", onPress: ()=>{
-                                    setHistorique(historique => [...historique, {date: new Date().toUTCString(), modification: modif}]);
                                     updateSubDoc(db,'Promoteurs', {
                                         Historique: historique,
                                         NomEvenement: nameEvent.value,
@@ -478,6 +484,8 @@ export default function EditEvent({route, navigation}) {
                     onChangeText={(text) => setDescription({ value: text, error: '' })}
                     error={!!description.error}
                     errorText={description.error}
+                    description={`${description.value.length}/1000`}
+                    maxLength={1000}
                 />
                 <View style={styles.tarif}>
                     <View style={styles.tarifLabel}>

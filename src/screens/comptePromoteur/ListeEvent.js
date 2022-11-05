@@ -42,11 +42,10 @@ export default function ListeEvent({  route, navigation }) {
         if(index === result.length - 1){
           return setData(list)
         }
-      }
-    )
-    setLoading(false)
-  })
-},[isFocused])
+      })
+      setLoading(false)
+    })
+  },[isFocused])
   useEffect(()=>{
     selectDoc(db,'Promoteurs',IdPromoteur).then((doc)=>{
       if(doc.alertStatus){
@@ -114,20 +113,20 @@ export default function ListeEvent({  route, navigation }) {
     headerTitle: '',
     headerRight: () => (
       <View style={styles.headerRight}>
-      <View style={styles.searchBox}>
-        <TextInput
-          style={styles.search}
-          onChangeText={(text) => {
-            search(text)
-          }}
-          placeholder="rechercher..."
-        />
-      </View>
-      <View> 
-        <TouchableOpacity style={{ width:30, marginTop: Platform.OS === 'android' ? 5 : 5 }} onPress={()=> navigation.navigate('OptionAccountPromoteur', {Id: IdPromoteur} )}>
-          <Ionicons name={'cog'} color={'#00A6DB'} style={{alignSelf: 'flex-end'}} size={22} />
-        </TouchableOpacity>
-      </View>
+        <View style={styles.searchBox}>
+          <TextInput
+            style={styles.search}
+            onChangeText={(text) => {
+              search(text)
+            }}
+            placeholder="rechercher..."
+          />
+        </View>
+        <View> 
+          <TouchableOpacity style={{ width:30, marginTop: Platform.OS === 'android' ? 5 : 5 }} onPress={()=> navigation.navigate('OptionAccountPromoteur', {Id: IdPromoteur} )}>
+            <Ionicons name={'cog'} color={'#00A6DB'} style={{alignSelf: 'flex-end'}} size={22} />
+          </TouchableOpacity>
+        </View>
       </View>
     ),
   })

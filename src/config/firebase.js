@@ -9,13 +9,13 @@ import { getDatabase } from "firebase/database";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyDL3s-k1BkGvQ0jWCrF3NN29nuR_OUs9N8",
-  authDomain: "database-projet-yo.firebaseapp.com",
-  projectId: "database-projet-yo",
-  storageBucket: "database-projet-yo.appspot.com",
-  messagingSenderId: "765016791714",
-  appId: "1:765016791714:web:ca02d3d1124e7ce6f115fb",
-  measurementId: "G-0JS1SJS7NK",
+  apiKey: "AIzaSyBZdFLsyc0FwocjDADqU2z-HomqlaBiQQw",
+  authDomain: "yo-by-nobisoft.firebaseapp.com",
+  projectId: "yo-by-nobisoft",
+  storageBucket: "yo-by-nobisoft.appspot.com",
+  messagingSenderId: "881873361479",
+  appId: "1:881873361479:web:3de8825ed34255df80ef62",
+  measurementId: "G-Z0T2FJF7DE"
 };
 
 // Initialize Firebase

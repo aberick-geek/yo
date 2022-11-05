@@ -17,9 +17,9 @@ export default function MainPromoteur({id}) {
         <Stack.Screen name="ListeEvent" component={ListeEvent} initialParams={{ Id: id }} />
         <Stack.Screen name="MainEvent" component={MainEvent} initialParams={{ Id: id }}/>
         <Stack.Screen name="OptionAccountPromoteur" component={OptionAccountPromoteur} 
-        options={{
-          Title: 'parametres',
-          headerTitle: 'parametres du compte'
+          options={{
+            Title: 'parametres',
+            headerTitle: 'parametres du compte'
           }}
           initialParams={{ Id: id }} />
       </Stack.Navigator>

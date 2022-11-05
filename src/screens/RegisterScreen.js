@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { View, StyleSheet, TouchableOpacity, Alert, Platform } from 'react-native'
+import { View, StyleSheet, TouchableOpacity, Alert, Platform, ScrollView } from 'react-native'
 import { Text } from 'react-native-paper'
 import Background from '../components/Background'
 import Header from '../components/Header'
@@ -163,8 +163,8 @@ export default function RegisterScreen({ navigation }) {
       onPress={handleSignUp}
       style={{ marginTop: Platform.OS === 'ios' ? 24 : 10}}
       >
-    INSCRIPTION
-    </Button> 
+      INSCRIPTION
+      </Button> 
         <View style={styles.row}>
           <Text>Vous avez déjà un compte ?</Text>
         <TouchableOpacity onPress={() => navigation.replace('LoginScreen')}>

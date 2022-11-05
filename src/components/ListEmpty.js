@@ -14,7 +14,7 @@ export default function ListEmpty({ subject , addSubject}) {
       <View style={styles.center}>
         <Ionicons name='alert-circle-outline' size={100} color="#00A6DB" style={styles.icon} />
       </View>
-      <View>
+      <View style={{justifyContent: 'center'}}>
         <Text style={styles.styletext}>
           {subject}
         </Text>

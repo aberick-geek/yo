@@ -15,6 +15,7 @@ import Loading from '../../components/loading'
 const tab = createBottomTabNavigator()
 
 export default function MainPromoteurEvent({ route }) {
+  const [scan, setScan] = useState(false);
   const [entreprise, setEntreprise] = useState('')
   const IDEvent = route.params.ItemsId
   const IDPromoteur = route.params.Id
@@ -125,6 +126,7 @@ export default function MainPromoteurEvent({ route }) {
         <tab.Screen name="Statistiques"
         listeners={{
           tabPress: e => {
+            if(!scan) setScan(true)
             if(!Ability) e.preventDefault();
           },
         }}

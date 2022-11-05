@@ -5,9 +5,9 @@ export default function Loading(col){
         <View style={styles.loadingScreen}>
             {
                 col.col==undefined ?
-                <ActivityIndicator size={60} color={'#00A6DB'} />
+                <ActivityIndicator size={46} color={'#00A6DB'} />
                 :
-                <ActivityIndicator size={60} color={'white'} />
+                <ActivityIndicator size={46} color={'white'} />
             }
         </View>
     )
