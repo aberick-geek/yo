@@ -12,10 +12,12 @@ import { db } from "../../../config/firebase";
 const Width = Dimensions.get("window").width
 const Height = Dimensions.get("screen").height
 
-export default function Scanner({navigation}) {
+export default function Scanner({navigation, route}) {
     const [hasPermission, setHasPermission] = useState(null);
     const [scanned, setScanned] = useState(true);
     const [scan, setScan] = useState(false);
+    const IdEvenement = route.params.IdEvenement
+    const IdPromoteur = route.params.IdPromoteur
 
     // useEffect(() => {
     //     (async () => {
@@ -41,26 +43,56 @@ export default function Scanner({navigation}) {
     const handleBarCodeScanned = ({ type, data }) => {
         //  console.log(data, type)
         if(type === 256 || type === "org.iso.QRCode"){
-            console.log(typeof(JSON.parse(data)))
-            console.log(JSON.parse(data))
-            // selectDoc(db, 'Tickets',data).then((doc)=>{
-            //     if(doc.status === 'valide'){
-            //         updateDocument(db, 'Tickets',data,{status : "épuisé"}, "status du ticket changé avec succes ")
-            //         .then(()=>{
-            //             Alert.alert("Acces Validé",`Ce ticket est vaide Veuillez donnée l'acces a ce visiteur`,[{
-            //                 text: 'ok', onPress: () => { 
-            //                                 setScanned(true)
-            //                                 setScan(false)
-            //                             }
-            //             }]);
-            //         }).catch((e)=>{
-            //             Alert.alert('Erreur !!!','Une Erreur est survenue lors de la validation de ce ticket '+ e)
-            //             console.log('Erreur: ', e)
-            //         })
-            //     }else{
-            //         Alert.alert("Accés refusé",`Ce Ticket a déjà été validé pour cet évènement`)
-            //     }
-            // })
+            const datas = JSON.parse(data)
+            if(datas.ticket){
+                selectDoc(db, 'Tickets',datas.ticket).then((doc)=>{
+                    if(doc.status === 'valide' && doc !== null){
+                        if(datas.evenement === IdEvenement && datas.promoteur === IdPromoteur){
+                            updateDocument(db, 'Tickets',datas.ticket,{status : "épuisé"}, "status du ticket changé avec succes ")
+                            .then(()=>{
+                                Alert.alert("Acces Validé",`Ce ticket est vaide Veuillez donnée l'acces a ce visiteur`,[{
+                                    text: 'ok', onPress: () => { 
+                                                    setScanned(true)
+                                                    setScan(false)
+                                                }
+                                }]);
+                            }).catch((e)=>{
+                                Alert.alert('Erreur !!!','Une Erreur est survenue lors de la validation de ce ticket '+ e,[{
+                                    text: 'ok', onPress: () => { 
+                                                    setScanned(true)
+                                                    setScan(false)
+                                                }
+                                }])
+                                console.log('Erreur: ', e)
+                            })
+                        }else{
+                            Alert.alert('Accés refusé',`Ce Ticket est valide pour un autre évènement`,[{
+                                text: 'ok', onPress: () => { 
+                                                setScanned(true)
+                                                setScan(false)
+                                            }
+                            }])
+                        }
+                    }else{
+                        Alert.alert("Accés refusé",`Ce Ticket n'est plus valide ou alors a déjà été validé`,[{
+                            text: 'ok', onPress: () => { 
+                                            setScanned(true)
+                                            setScan(false)
+                                        }
+                        }])
+                    }
+                }).catch((e)=>{
+                    console.log('Erreur :', e)
+                    Alert.alert("Erreur !!!", `Ce Ticket n'est pas valide comme ticket délivré par l'application`,[{
+                        text: 'ok', onPress: () => { 
+                                        setScanned(true)
+                                        setScan(false)
+                                    }
+                    }])
+                })
+            }else{
+                Alert.alert('Accés refusé ',`Ce Ticket n'est pas valide comme ticket délivré par l'application`)
+            }
             setScanned(false)
             setScan(true)
         }
