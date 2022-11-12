@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
         bottomView: {
         justifyContent: 'center',
         paddingBottom: Platform.OS === 'android' ? 30 : 0,
-        paddingTop: Platform.OS === 'android' ? 20 : 0,
+        paddingTop: Platform.OS === 'android' ? 0 : 0,
         backgroundColor: 'white'
     },
     bottomCreateCommercial: {

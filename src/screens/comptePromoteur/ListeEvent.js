@@ -24,10 +24,12 @@ import { selectDoc, selectSubCol, updateDocument } from '../../helpers/request'
 import { useIsFocused } from '@react-navigation/native';
 import Loading from '../../components/loading'
 import { Badge } from 'react-native-paper';
+import { theme } from '../../core/theme'
 
 
 export default function ListeEvent({  route, navigation }) {
   const isFocused = useIsFocused();
+  const [isRefresh, setIsRefresh] = useState(true);
   const IdPromoteur = route.params.Id
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(true)
@@ -45,7 +47,7 @@ export default function ListeEvent({  route, navigation }) {
       })
       setLoading(false)
     })
-  },[isFocused])
+  },[isFocused, isRefresh])
   useEffect(()=>{
     selectDoc(db,'Promoteurs',IdPromoteur).then((doc)=>{
       if(doc.alertStatus){
@@ -104,7 +106,10 @@ export default function ListeEvent({  route, navigation }) {
   navigateur.setOptions({
     headerLeft: () => (
       <View style={styles.leftTitle}>
-        <Header>évènements</Header>
+        <Ionicons name='redo' size={20} color={theme.colors.primary} onPress={()=>{
+          setIsRefresh(!isRefresh)
+        }}/>
+        <Header>évents</Header>
       </View>
     ),
     headerStyle: {
@@ -150,9 +155,7 @@ export default function ListeEvent({  route, navigation }) {
                             })
                           }
                           }>
-                            <View style={[styles.itemContainer, {
-                              borderBottomWidth: index==dataFilter.length-1 ? 0 : 1,
-                            }]}>
+                            <View style={styles.itemContainer}>
                               <View style={styles.itemRender}>
                                 <View>
                                   <Text numberOfLines={1} style={styles.title}>{item.NomEvenement}</Text>
@@ -226,7 +229,12 @@ const styles = StyleSheet.create({
     height: Platform.OS === 'ios' ? 30 : 35,
   },
   leftTitle: {
-    marginHorizontal: Platform.OS === 'ios' ? 20 : 20,
+    marginRight: Platform.OS === 'ios' ? 20 : 20,
+    flexDirection: 'row',
+    alignItems: "center",
+    justifyContent: "space-around",
+    width: '100%',
+    paddingLeft: 5
   },
   headerRight: {
     flexDirection: "row",
@@ -255,8 +263,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     borderBottomColor: "#00A6DB",
-    marginHorizontal: 25,
-    paddingLeft: 10
+    marginLeft: 15,
+    marginRight: 5,
+    paddingLeft: 5
   },
   itemRender: {
     height: 70,
@@ -268,6 +277,6 @@ const styles = StyleSheet.create({
   ChevronIcon: {
     justifyContent: 'center',
     alignItems: 'center',
-    marginHorizontal: 10
+    marginLeft: 5
   }
 })

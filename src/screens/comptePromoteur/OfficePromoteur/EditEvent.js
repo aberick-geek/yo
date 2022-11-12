@@ -397,7 +397,7 @@ export default function EditEvent({route, navigation}) {
     }
 
     return (
-        <Background>
+        <View style={{paddingHorizontal: 5}}>
             {!loading ?
             <ScrollView
             showsVerticalScrollIndicator={false}
@@ -631,7 +631,7 @@ export default function EditEvent({route, navigation}) {
             </ScrollView>:
             <Loading />
             }
-        </Background>
+        </View>
     )
 }
 const styles = StyleSheet.create({

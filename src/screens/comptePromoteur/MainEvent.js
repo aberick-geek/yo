@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { View, Text, StyleSheet, Platform, TouchableOpacity,Alert,Image } from 'react-native'
+import { View, Text, StyleSheet, Platform, TouchableOpacity,Alert,Image, Dimensions } from 'react-native'
 import { Provider } from 'react-native-paper'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import Ionicons from 'react-native-vector-icons/Ionicons'
@@ -8,13 +8,15 @@ import { theme } from '../../core/theme'
 import { EditEvent, Scanner, Statistiques, MainUsers } from './OfficePromoteur'
 import { imagesPicker } from '../../helpers/imagesPicker'
 import { upload } from '../../helpers/uploadePicture'
-import { selectDoc, updateDocument } from '../../helpers/request'
+import { selectDoc, selectSubDoc, updateDocument } from '../../helpers/request'
 import { db, getDownloadURL } from '../../config/firebase'
 import Loading from '../../components/loading'
 
 const tab = createBottomTabNavigator()
+const Width = Dimensions.get('window').width
 
 export default function MainPromoteurEvent({ route }) {
+  const [eventName, setEventName] = useState('');
   const [scan, setScan] = useState(false);
   const [entreprise, setEntreprise] = useState('')
   const IDEvent = route.params.ItemsId
@@ -25,10 +27,15 @@ export default function MainPromoteurEvent({ route }) {
   const [profil, setProfil] = useState('')
   useEffect(()=>{
     selectDoc(db,'Promoteurs',IDPromoteur).then((promoteur)=>{
-      setEntreprise(promoteur.Nom_Entreprise)
-      setProfil(promoteur.Profil)
-      setLoading(true)
-    }).catch((e)=>{console.log(e)})
+      selectSubDoc(db,'Promoteurs','evenement trouvé',IDPromoteur, 'evenement',IDEvent)
+      .then((doc)=>{
+        setEventName(doc.NomEvenement)
+        setEntreprise(promoteur.Nom_Entreprise)
+        setProfil(promoteur.Profil)
+        setLoading(true)
+      })
+      .catch((e)=>console.log('Erreur: ', e))
+    }).catch((e)=>{console.log('Erreur: ', e)})
   },[])
   const navigateur = useNavigation()
   navigateur.setOptions({
@@ -36,11 +43,21 @@ export default function MainPromoteurEvent({ route }) {
       backgroundColor: '#00A6DB',
       height: Platform.OS === 'ios' ? 115 : 85,
     },
+    headerLeft: () => {
+      return (
+        <TouchableOpacity onPress={()=> navigateur.goBack()}>
+          <View style={{flexDirection: 'row', justifyContent: 'flex-start', alignItems: 'center' , width: Width*0.5}}>
+              <Ionicons name='chevron-back-sharp' size={22} color={'white'} />
+              <Text numberOfLines={1} style={{fontSize: 20, color: 'white'}}>{eventName}</Text>
+          </View>
+        </TouchableOpacity>
+      )
+    },
     headerTitle: '',
     headerRight: () => {
       return (
         <View style={styles.container}>
-          <Text style={styles.text}>{entreprise}</Text>
+          <Text numberOfLines={2} style={styles.text}>{entreprise}</Text>
           {loading ?
           (<View>
             <Image 
@@ -81,7 +98,7 @@ export default function MainPromoteurEvent({ route }) {
   return (
     <Provider theme={theme}>
       <tab.Navigator
-        initialRouteName="EditEvent"
+        initialRouteName="Statistiques"
         
         screenOptions={({ route }) => ({
           tabBarIcon: ({ focused, color, size }) => {
@@ -148,7 +165,7 @@ export default function MainPromoteurEvent({ route }) {
         }}
         options={{
           Title: 'Scanner',
-          tabBarLabel: 'Scanner',
+          tabBarLabel: 'Scanner'
         }}
         initialParams={{ 
           Ability: Ability,
@@ -181,8 +198,9 @@ const styles = StyleSheet.create({
   container: {
     margin: 20,
     flexDirection: 'row',
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
     alignItems: 'center',
+    width: Width*0.35
   },
   text: {
     fontSize: Platform.OS === 'ios' ? 25 : 15,

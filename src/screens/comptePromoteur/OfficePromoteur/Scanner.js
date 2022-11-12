@@ -6,13 +6,15 @@ import Loading from "../../../components/loading";
 import { theme } from "../../../core/theme";
 import ListEmpty from "../../../components/ListEmpty";
 import { useFocusEffect } from "@react-navigation/native";
+import { selectDoc, updateDocument } from "../../../helpers/request";
+import { db } from "../../../config/firebase";
 
-const Width = Dimensions.get("screen").width
+const Width = Dimensions.get("window").width
 const Height = Dimensions.get("screen").height
 
-export default function Scanner() {
+export default function Scanner({navigation}) {
     const [hasPermission, setHasPermission] = useState(null);
-    const [scanned, setScanned] = useState(false);
+    const [scanned, setScanned] = useState(true);
     const [scan, setScan] = useState(false);
 
     // useEffect(() => {
@@ -22,6 +24,11 @@ export default function Scanner() {
     //     })();
     //     setScanned(true)
     // }, []);
+    useEffect(() => {
+        navigation.addListener('blur', (e) => {
+            setScanned(!scanned)
+        })
+    }, []);
     useFocusEffect(
         useCallback(()=>{
             (async () => {
@@ -32,19 +39,35 @@ export default function Scanner() {
         },[])
     )
     const handleBarCodeScanned = ({ type, data }) => {
-        if(type === 256){setScanned(false)
-        setScan(true)
-        console.log(type, data)
-        Alert.alert("Acces Validé",`Bar code with type ${type} and data ${data} has been scanned!`,[{
-            text: 'ok', onPress: () => { 
-                            setScanned(true)
-                            setScan(false)
-                        }
-        }]);}
+        //  console.log(data, type)
+        if(type === 256 || type === "org.iso.QRCode"){
+            console.log(typeof(JSON.parse(data)))
+            console.log(JSON.parse(data))
+            // selectDoc(db, 'Tickets',data).then((doc)=>{
+            //     if(doc.status === 'valide'){
+            //         updateDocument(db, 'Tickets',data,{status : "épuisé"}, "status du ticket changé avec succes ")
+            //         .then(()=>{
+            //             Alert.alert("Acces Validé",`Ce ticket est vaide Veuillez donnée l'acces a ce visiteur`,[{
+            //                 text: 'ok', onPress: () => { 
+            //                                 setScanned(true)
+            //                                 setScan(false)
+            //                             }
+            //             }]);
+            //         }).catch((e)=>{
+            //             Alert.alert('Erreur !!!','Une Erreur est survenue lors de la validation de ce ticket '+ e)
+            //             console.log('Erreur: ', e)
+            //         })
+            //     }else{
+            //         Alert.alert("Accés refusé",`Ce Ticket a déjà été validé pour cet évènement`)
+            //     }
+            // })
+            setScanned(false)
+            setScan(true)
+        }
     };
     if (hasPermission === null) {
         return (
-            <View style={{height: '100%', width: '100%', justifyContent: 'center', alignItems: 'center'}}>
+            <View style={{height: Height*0.9, width: Width*1, justifyContent: 'center', alignItems: 'center'}}>
                 <ListEmpty subject="La permission d'access a votre camera est requise"/> 
             </View>
         )
@@ -61,17 +84,40 @@ export default function Scanner() {
             <View style={styles.container}>
                 {scanned ?
                     (<BarCodeScanner
-                        pointerEvents="box-only"
+                        BarCodeSize={{height: Height, width: Width}}
+                        //  pointerEvents="box-only"
                         onBarCodeScanned={scan ? undefined : handleBarCodeScanned}
-                        style={{height: '100%', width: '100%'}}
+                        style={{height: '106%', width: '100%'}}
                     />)
                     :
                     <Loading />
                 }
-                <View style={{height: Height*0.25, width: Width*0.5, 
-                    position: 'absolute', borderWidth: scanned ? 1 : 0, 
-                    borderColor: theme.colors.primary, top: Height*0.25, 
-                    left: Width*0.25}}>
+                <View style={{height: Height*0.08, width: Width*0.18, 
+                    position: 'absolute', borderTopWidth: scanned ? 2 : 0, 
+                    borderColor: theme.colors.primary, top: Height*0.2, 
+                    borderLeftWidth: scanned ? 2 : 0, left: Width*0.2
+                    }}>
+
+                </View>
+                <View style={{height: Height*0.08, width: Width*0.18, 
+                    position: 'absolute', borderBottomWidth: scanned ? 2 : 0, 
+                    borderColor: theme.colors.primary, top: Height*0.45, 
+                    borderLeftWidth: scanned ? 2 : 0,left: Width*0.2
+                    }}>
+
+                </View>
+                <View style={{height: Height*0.08, width: Width*0.18, 
+                    position: 'absolute', borderTopWidth: scanned ? 2 : 0, 
+                    borderColor: theme.colors.primary, top: Height*0.2, 
+                    borderRightWidth: scanned ? 2 : 0,left: Width*0.65
+                    }}>
+
+                </View>
+                <View style={{height: Height*0.08, width: Width*0.18, 
+                    position: 'absolute', borderBottomWidth: scanned ? 2 : 0, 
+                    borderColor: theme.colors.primary, top: Height*0.45, 
+                    borderRightWidth: scanned ? 2 : 0, left: Width*0.65
+                    }}>
 
                 </View>
             </View>
@@ -85,7 +131,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         height: '100%',
-        width: '100%',
-        backgroundColor: 'white'
+        width: 100,
+        backgroundColor: 'green'
     }
 })

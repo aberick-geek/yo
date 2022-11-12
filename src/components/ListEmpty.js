@@ -8,9 +8,9 @@ import {
 
 } from "react-native";
 
-export default function ListEmpty({ subject , addSubject}) {
+export default function ListEmpty({ subject , addSubject, ...props}) {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, {...props}]}>
       <View style={styles.center}>
         <Ionicons name='alert-circle-outline' size={100} color="#00A6DB" style={styles.icon} />
       </View>
@@ -31,6 +31,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#fff",
     alignItems: "center",
+    width: '100%'
   },
   styletext: {
     fontSize: Platform.OS === 'android' ? 13 : 18,
