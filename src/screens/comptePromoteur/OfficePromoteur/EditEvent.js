@@ -21,6 +21,7 @@ import { generate } from '../../../helpers/generateUniqueId'
 import { upload } from '../../../helpers/uploadePicture'
 import { useIsFocused } from '@react-navigation/native'
 import { compareObject } from '../../../helpers/compareObject'
+import { onSnapshot, doc } from 'firebase/firestore'
 
 const AnimatedFlatList = Animated.createAnimatedComponent(FlatList)
 const SRC_WIDTH = Dimensions.get('window').width
@@ -59,85 +60,88 @@ export default function EditEvent({route, navigation}) {
     const [tarif, setTarif] = useState([{type: {value:'classique',error:''},prix:{value:'1000',error:''},place:{value:'100',error:''},id: '1f23'},{type: {value:'premium',error:''},prix:{value:'5000',error:''},place:{value:'500',error:''},id: '1a23'}])
 
     useEffect(()=> {
-        setLoading(true)
-        selectDoc(db,'Promoteurs', IdPromoteur).then((doc)=>{
-            setStatus(doc.status)
-            if(ability){
-            selectSubDoc(db,'Promoteurs', "l'évènement a bien été chargé",IdPromoteur,'evenement',IdEvenement).then(
-                (result)=>{
-                    setStatusEvent(result.status)
-                    setNameEvent({value: result.NomEvenement, error:''})
-                    setName({value: result.NomPromoteur, error:''})
-                    setWhere({value: result.Lieu, error:''})
-                    setDescription({value: result.Description, error:''})
-                    setDateDebutString({value: result.dateDebut, error:''})
-                    setDateFinString({value: result.dateFin, error:''})
-                    setDateDebut(new Date(result.dateDebut))
-                    setDateFin(new Date(result.dateFin))
-                    setLoading(false)
-                    setImageLoad(true)
-                    setGalerie(result.Images)
-                    setImageLoad(false)
-                    setTarif(result.GrilleTarifaire)
-                    setState({evenement:result.NomEvenement,lieu:result.Lieu,promoteur:result.NomPromoteur,description:result.Description,debut:result.dateDebut,fin:result.dateFin,images:result.Images,tarif:result.GrilleTarifaire})
+        onSnapshot(doc(db,'Promoteurs',IdPromoteur), (document) => {
+            console.log("something change")
+            setLoading(true)
+            selectDoc(db,'Promoteurs', IdPromoteur).then((doc)=>{
+                setStatus(doc.status)
+                if(ability){
+                selectSubDoc(db,'Promoteurs', "l'évènement a bien été chargé",IdPromoteur,'evenement',IdEvenement).then(
+                    (result)=>{
+                        setStatusEvent(result.status)
+                        setNameEvent({value: result.NomEvenement, error:''})
+                        setName({value: result.NomPromoteur, error:''})
+                        setWhere({value: result.Lieu, error:''})
+                        setDescription({value: result.Description, error:''})
+                        setDateDebutString({value: result.dateDebut, error:''})
+                        setDateFinString({value: result.dateFin, error:''})
+                        setDateDebut(new Date(result.dateDebut))
+                        setDateFin(new Date(result.dateFin))
+                        setLoading(false)
+                        setImageLoad(true)
+                        setGalerie(result.Images)
+                        setImageLoad(false)
+                        setTarif(result.GrilleTarifaire)
+                        setState({evenement:result.NomEvenement,lieu:result.Lieu,promoteur:result.NomPromoteur,description:result.Description,debut:result.dateDebut,fin:result.dateFin,images:result.Images,tarif:result.GrilleTarifaire})
+                        switch (doc.status) {
+                            case 'validé':
+                                if(result.status==='en création'){
+                                    setDisabledPush(false)
+                                    setDisabledArchive(true)
+                                    setDisabledDelete(false)
+                                }
+                                if(result.status==='archivé'){
+                                    setDisabledArchive(true)
+                                    setDisabledPush(false)
+                                    setDisabledDelete(false)
+                                }
+                                if(result.status==='publié'){
+                                    setDisabledPush(true)
+                                    setDisabledArchive(false)
+                                    setDisabledDelete(true)
+                                }
+                                break;
+                            case 'en attente de validation':
+                                if(result.status==='en création'){
+                                    setDisabledPush(true)
+                                    setDisabledArchive(false)
+                                    setDisabledDelete(false)
+                                }
+                                if(result.status==='archivé'){
+                                    setDisabledArchive(true)
+                                    setDisabledPush(true)
+                                    setDisabledDelete(false)
+                                }
+                                break
+                            default:
+                                console.log('situation inattendu')
+                                break;
+                        }
+                        return result
+                    }
+                ).catch((error)=>{console.log(error)})
+                }else{
                     switch (doc.status) {
                         case 'validé':
-                            if(result.status==='en création'){
-                                setDisabledPush(false)
-                                setDisabledArchive(true)
-                                setDisabledDelete(false)
-                            }
-                            if(result.status==='archivé'){
-                                setDisabledArchive(true)
-                                setDisabledPush(false)
-                                setDisabledDelete(false)
-                            }
-                            if(result.status==='publié'){
-                                setDisabledPush(true)
-                                setDisabledArchive(false)
-                                setDisabledDelete(true)
-                            }
+                            setDisabledPush(false)
+                            setDisabledArchive(true)
+                            setDisabledDelete(true)
                             break;
                         case 'en attente de validation':
-                            if(result.status==='en création'){
-                                setDisabledPush(true)
-                                setDisabledArchive(false)
-                                setDisabledDelete(false)
-                            }
-                            if(result.status==='archivé'){
-                                setDisabledArchive(true)
-                                setDisabledPush(true)
-                                setDisabledDelete(false)
-                            }
+                            setDisabledArchive(true)
+                            setDisabledPush(true)
+                            setDisabledDelete(true)
                             break
                         default:
+                            setDisabledArchive(true)
+                            setDisabledPush(true)
+                            setDisabledDelete(true)
                             console.log('situation inattendu')
                             break;
                     }
-                    return result
+                    setLoading(false)
                 }
-            ).catch((error)=>{console.log(error)})
-            }else{
-                switch (doc.status) {
-                    case 'validé':
-                        setDisabledPush(false)
-                        setDisabledArchive(true)
-                        setDisabledDelete(true)
-                        break;
-                    case 'en attente de validation':
-                        setDisabledArchive(true)
-                        setDisabledPush(true)
-                        setDisabledDelete(true)
-                        break
-                    default:
-                        setDisabledArchive(true)
-                        setDisabledPush(true)
-                        setDisabledDelete(true)
-                        console.log('situation inattendu')
-                        break;
-                }
-                setLoading(false)
-            }
+            })
         })
     },[load, isFocused])
 
@@ -150,15 +154,15 @@ export default function EditEvent({route, navigation}) {
         });
         return result
     }
-    const errorType = (type) => {
-        if (!type) return "incorrect"
-        return ''
-    }
-    const errorPrix = (prix) => {
-        if (!prix) return "incorrect"
-        if(prix<100) return 'inferieur a 100 XAF'
-        return ''
-    }
+    // const errorType = (type) => {
+    //     if (!type) return "incorrect"
+    //     return ''
+    // }
+    // const errorPrix = (prix) => {
+    //     if (!prix) return "incorrect"
+    //     if(prix<100) return 'inferieur a 100 XAF'
+    //     return ''
+    // }
     const showDatePickerDebut = () => {
         setDatePickerVisibilityDebut(true);
     }
@@ -224,7 +228,7 @@ export default function EditEvent({route, navigation}) {
         }else{
             const nameError = validatorInput(name.value,'le nom du promoteur ne peut etre vide')
             const whereError = validatorInput(where.value, 'vous devez indiquer un lieu')
-            const DescriptionError = validatorInput(where.value, 'ce champ ne peut étre vide', 200)
+            const DescriptionError = validatorInput(description.value, 'ce champ ne peut étre vide', 200)
             const dateDebutError = validatorInput(dateDebutString.value, 'vous devez indiquer une date de debut')
             const dateFinError = validatorInput(dateFinString.value, 'vous devez indiquer une date de debut')
             const nameEventError = validatorInput(nameEvent.value, "Le nom de l'évènement ne peut etre vide" )
@@ -232,8 +236,8 @@ export default function EditEvent({route, navigation}) {
                 setName({ ...name, error: nameError })
                 setWhere({ ...where, error: whereError })
                 setDescription({ ...description, error: DescriptionError })
-                setDateDebutString({ ...dateDebut, error: dateDebutError })
-                setDateFinString({ ...dateFin, error: dateFinError })
+                setDateDebutString({ ...dateDebutString, error: dateDebutError })
+                setDateFinString({ ...dateFinString, error: dateFinError })
                 setNameEvent({ ...nameEvent, error: nameEventError })
                 if(tarifError(tarif)){
                     Alert.alert("Attention !!!","vous n'avez pas bien rempli la grille, les champs type et prix sont obligatoires et le prix est une valeur superieur a 100")
@@ -241,6 +245,10 @@ export default function EditEvent({route, navigation}) {
               return
             }else{
                 if(!ability){
+                    const stats = []
+                    tarif.forEach((elt, index)=>{
+                        stats.push({type: elt.type.value, total: 0, nbreTicket: 0})
+                    })
                     insertSubDoc(db,'Promoteurs', {
                         Date_Publication: new Date().toUTCString(),
                         NomEvenement: nameEvent.value,
@@ -252,14 +260,29 @@ export default function EditEvent({route, navigation}) {
                         Images: galerie,
                         status: 'publié',
                         GrilleTarifaire: tarif,
+                        statistiques: stats
                     },"l'évènement a bien été publié",IdPromoteur,'evenement')
                     navigation.goBack()
                 }else{
-                    updateSubDoc(db,'Promoteurs',{status: 'publié', Date_Publication: new Date().toUTCString()},"Operation éffectué",IdPromoteur,'evenement',IdEvenement).then(()=>console.log('mise a jour éffectué')).catch((e)=>{
-                        Alert.alert('Erreur',e)
-                        setLoad(!load)
-                    })
-                    navigation.navigate('Statistiques')
+                    Alert.alert("Attention !!!",`Aprés la publication de l'évènement certaines données ne seront pas modifiable souhaitez vous vraiment éffectuer cette operation ?`,[
+                        {
+                            text: "annuler",
+                            style: 'cancel'
+                        },
+                        {
+                            text: "oui", onPress: ()=>{
+                                updateSubDoc(db,'Promoteurs',{status: 'publié', Date_Publication: new Date().toUTCString()},"Operation éffectué",IdPromoteur,'evenement',IdEvenement)
+                                .then(()=>{
+                                    console.log('mise a jour éffectué')
+                                    navigation.navigate('Statistiques')
+                                    setLoad(!load)
+                                }).catch((e)=>{
+                                    Alert.alert('Erreur',e)
+                                    setLoad(!load)
+                                })
+                            }
+                        }
+                    ])
                 }
             }
         }
@@ -278,15 +301,19 @@ export default function EditEvent({route, navigation}) {
                 setName({ ...name, error: nameError })
                 setWhere({ ...where, error: whereError })
                 setDescription({ ...description, error: DescriptionError })
-                setDateDebutString({ ...dateDebut, error: dateDebutError })
-                setDateFinString({ ...dateFin, error: dateFinError })
+                setDateDebutString({ ...dateDebutString, error: dateDebutError })
+                setDateFinString({ ...dateFinString, error: dateFinError })
                 setNameEvent({ ...nameEvent, error: nameEventError })
                 if(tarifError(tarif)){
                     Alert.alert("Attention !!!","vous n'avez pas bien rempli la grille, les champs type et prix sont obligatoires et le prix est une valeur superieur a 100")
                 }
-              return
+                return
             }else{
                 if(!ability){
+                    const stats = []
+                    tarif.forEach((elt, index)=>{
+                        stats.push({type: elt.type, total: 0, nbreTicket: 0})
+                    })
                     insertSubDoc(db,'Promoteurs', {
                         Date_Creation: new Date().toUTCString(),
                         NomEvenement: nameEvent.value,
@@ -298,6 +325,7 @@ export default function EditEvent({route, navigation}) {
                         Images: galerie,
                         status: 'en création',
                         GrilleTarifaire: tarif,
+                        statistiques: stats
                     },"l'évènement a bien été enregistré",IdPromoteur,'evenement')
                     navigation.goBack()
                 }else{
@@ -397,7 +425,7 @@ export default function EditEvent({route, navigation}) {
     }
 
     return (
-        <View style={{paddingHorizontal: 5}}>
+        <View style={{paddingHorizontal: 5, backgroundColor: 'white'}}>
             {!loading ?
             <ScrollView
             showsVerticalScrollIndicator={false}

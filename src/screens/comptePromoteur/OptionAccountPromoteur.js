@@ -15,6 +15,7 @@ import { db } from '../../config/firebase'
 import Loading from "../../components/loading";
 import LoadingSize from "../../components/loadingSize";
 import storage from '@firebase/storage';
+import { onSnapshot, doc } from "firebase/firestore";
 
   const Separator = () => (
   <View style={styles.separator} />
@@ -51,6 +52,7 @@ export default function OptionAccountPromoteur({route, navigation}) {
   const [loadingStatus, setLoadingStatus] = useState(true)
   const [statusName, setStatusName] = useState('user-clock')
   const [load, setLoad]=useState(true)
+  const [change, setChange] = useState(true);
 
   const checkStatus = () => {
     setLoadingStatus(true)
@@ -197,56 +199,59 @@ export default function OptionAccountPromoteur({route, navigation}) {
   }
     
   useEffect(()=> { 
-    setProfilLoading(true)
-    selectDoc(db,'Promoteurs',IdPromoteur).then(
-        (result)=>{
-            setLoadingStatus(true)
-            switch (result.status) {
-              case 'rejété':
-                setStatusName('user-times')
-                setLoadingStatus(false)
-                break;
-              case 'en attente de validation':
-                setStatusName('user-clock')
-                setLoadingStatus(false)
-              break
-              case 'validé':
-                  setStatusName('user-check')
+    onSnapshot(doc(db,'Promoteurs',IdPromoteur), (document) => {
+      console.log('something change succesfull')
+      setProfilLoading(true)
+      selectDoc(db,'Promoteurs',IdPromoteur).then(
+          (result)=>{
+              setLoadingStatus(true)
+              switch (result.status) {
+                case 'rejété':
+                  setStatusName('user-times')
+                  setLoadingStatus(false)
+                  break;
+                case 'en attente de validation':
+                  setStatusName('user-clock')
                   setLoadingStatus(false)
                 break
-              default:
-                setStatusName('user-clock')
-                setLoadingStatus(false)
-                console.log('situation inattendu')
-                break;
-            }
-            setsocialname({value: result.Nom_Entreprise, error:''})
-            setName({value: result.Nom, error:''})
-            setRCCM({value: result.RCCM, error:''})
-            setEmail({value: result.Email, error:''})
-            setPassword({value: result.Password, error:''})
-            setPhone({value: result.Numero, error: ''})
-            setLoading(true)
-            setmainProfil(result.Profil)
-            setProfilLoading(false)
-            if(result.status == 'validé'){
-              setDisabled(true)
-              if(result.alertChange){
-                Alert.alert("Attention !!!","certaines informations ne peuvent etre modifiées et vous ne pouvez plus supprimé ce compte car il a été validé",[
-                  {
-                    text: 'ne plus afficher', onPress: ()=> { updateDocument(db,'Promoteurs', IdPromoteur, {alertChange: false,},'cette notification ne sera plus afficher')},
-                    style: 'cancel'
-                  },
-                  {
-                    text: 'ok',
-                  }
-                ])
+                case 'validé':
+                    setStatusName('user-check')
+                    setLoadingStatus(false)
+                  break
+                default:
+                  setStatusName('user-clock')
+                  setLoadingStatus(false)
+                  console.log('situation inattendu')
+                  break;
               }
-            }else{
-              setDisabled(false)
-            }
-        }
-    ).catch((error)=>{console.log(error)})
+              setsocialname({value: result.Nom_Entreprise, error:''})
+              setName({value: result.Nom, error:''})
+              setRCCM({value: result.RCCM, error:''})
+              setEmail({value: result.Email, error:''})
+              setPassword({value: result.Password, error:''})
+              setPhone({value: result.Numero, error: ''})
+              setLoading(true)
+              setmainProfil(result.Profil)
+              setProfilLoading(false)
+              if(result.status == 'validé'){
+                setDisabled(true)
+                if(result.alertChange){
+                  Alert.alert("Attention !!!","certaines informations ne peuvent etre modifiées et vous ne pouvez plus supprimé ce compte car il a été validé",[
+                    {
+                      text: 'ne plus afficher', onPress: ()=> { updateDocument(db,'Promoteurs', IdPromoteur, {alertChange: false,},'cette notification ne sera plus afficher')},
+                      style: 'cancel'
+                    },
+                    {
+                      text: 'ok',
+                    }
+                  ])
+                }
+              }else{
+                setDisabled(false)
+              }
+          }
+      ).catch((error)=>{console.log(error)})
+    })
   },[])
     return(
         <SafeAreaView >

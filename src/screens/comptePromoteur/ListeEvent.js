@@ -25,6 +25,7 @@ import { useIsFocused } from '@react-navigation/native';
 import Loading from '../../components/loading'
 import { Badge } from 'react-native-paper';
 import { theme } from '../../core/theme'
+import { onSnapshot, doc } from 'firebase/firestore'
 
 
 export default function ListeEvent({  route, navigation }) {
@@ -33,6 +34,7 @@ export default function ListeEvent({  route, navigation }) {
   const IdPromoteur = route.params.Id
   const [data, setData] = useState([])
   const [loading, setLoading] = useState(true)
+  const [change, setChange] = useState(true);
   useEffect(()=>{
     setLoading(true)
     const list = []
@@ -49,11 +51,26 @@ export default function ListeEvent({  route, navigation }) {
     })
   },[isFocused, isRefresh])
   useEffect(()=>{
-    selectDoc(db,'Promoteurs',IdPromoteur).then((doc)=>{
-      if(doc.alertStatus){
-        switch (doc.status) {
-          case 'rejété':
-              Alert.alert('Information !!!',"Votre compte a été rejété pour : " + doc.motifReject , [
+    onSnapshot(doc(db,'Promoteurs',IdPromoteur), (document) => {
+      console.log('les changements on été opérés avec success')
+      selectDoc(db,'Promoteurs',IdPromoteur).then((doc)=>{
+        if(doc.alertStatus){
+          switch (doc.status) {
+            case 'rejété':
+                Alert.alert('Information !!!',"Votre compte a été rejété pour : " + doc.motifReject , [
+                  {
+                    text: 'ne plus afficher', onPress: () => {
+                      updateDocument(db,'Promoteurs',IdPromoteur,{alertStatus: false}, 'vous ne receverez plus cette notification')
+                    },
+                    style: 'cancel'
+                  },
+                  {
+                    text: 'Ok'
+                  }
+                ])
+              break;
+            case 'en attente de validation':
+              Alert.alert('Information !!!',"Votre compte est encore en attente de validation n'hésiter pas a nous contacté au besoin " , [
                 {
                   text: 'ne plus afficher', onPress: () => {
                     updateDocument(db,'Promoteurs',IdPromoteur,{alertStatus: false}, 'vous ne receverez plus cette notification')
@@ -64,34 +81,22 @@ export default function ListeEvent({  route, navigation }) {
                   text: 'Ok'
                 }
               ])
-            break;
-          case 'en attente de validation':
-            Alert.alert('Information !!!',"Votre compte est encore en attente de validation n'hésiter pas a nous contacté au besoin " , [
-              {
-                text: 'ne plus afficher', onPress: () => {
-                  updateDocument(db,'Promoteurs',IdPromoteur,{alertStatus: false}, 'vous ne receverez plus cette notification')
-                },
-                style: 'cancel'
-              },
-              {
-                text: 'Ok'
-              }
-            ])
-          break
-          case 'validé':
-              Alert.alert('Information !!!', "Votre compte a été validé vous pouvez dés a present publier des évènements",[
-                {
-                  text: 'Compris', onPress: () => {
-                    updateDocument(db,'Promoteurs',IdPromoteur,{alertStatus: false}, "Cette notification ne s'affichera plus")
-                  }
-                }
-              ])
             break
-          default:
-            console.log('situation inattendu')
-            break;
+            case 'validé':
+                Alert.alert('Information !!!', "Votre compte a été validé vous pouvez dés a present publier des évènements",[
+                  {
+                    text: 'Compris', onPress: () => {
+                      updateDocument(db,'Promoteurs',IdPromoteur,{alertStatus: false}, "Cette notification ne s'affichera plus")
+                    }
+                  }
+                ])
+              break
+            default:
+              console.log('situation inattendu')
+              break;
+          }
         }
-      }
+      })
     })
   },[])
   

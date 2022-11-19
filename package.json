@@ -13,6 +13,7 @@
     "@react-native-clipboard/clipboard": "^1.11.1",
     "@react-native-community/datetimepicker": "6.2.0",
     "@react-native-community/masked-view": "0.1.10",
+    "@react-native-community/slider": "4.2.3",
     "@react-native-firebase/auth": "^15.6.0",
     "@react-navigation/bottom-tabs": "^6.4.0",
     "@react-navigation/native": "^5.8.10",

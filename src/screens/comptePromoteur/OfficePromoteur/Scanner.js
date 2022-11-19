@@ -43,8 +43,8 @@ export default function Scanner({navigation, route}) {
     const handleBarCodeScanned = ({ type, data }) => {
         //  console.log(data, type)
         if(type === 256 || type === "org.iso.QRCode"){
-            const datas = JSON.parse(data)
-            if(datas.ticket){
+            try {
+                const datas = JSON.parse(data)
                 selectDoc(db, 'Tickets',datas.ticket).then((doc)=>{
                     if(doc.status === 'valide' && doc !== null){
                         if(datas.evenement === IdEvenement && datas.promoteur === IdPromoteur){
@@ -90,8 +90,14 @@ export default function Scanner({navigation, route}) {
                                     }
                     }])
                 })
-            }else{
-                Alert.alert('Accés refusé ',`Ce Ticket n'est pas valide comme ticket délivré par l'application`)
+            } catch (error) {
+                console.log("Erreur : ", error)
+                Alert.alert('Accés refusé ',`Ce Ticket n'est pas valide comme ticket délivré par l'application`,[{
+                    text: 'ok', onPress: () => { 
+                                    setScanned(true)
+                                    setScan(false)
+                                }
+                }])
             }
             setScanned(false)
             setScan(true)
