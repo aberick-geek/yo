@@ -1,0 +1,15 @@
+# Langages principaux
+*.js linguist-language=JavaScript
+*.jsx linguist-language=JavaScript
+*.ts linguist-language=TypeScript
+*.tsx linguist-language=TypeScript
+
+# Styles
+*.css linguist-language=CSS
+
+# Ignorer les dossiers lourds
+android/** linguist-vendored
+ios/** linguist-vendored
+build/** linguist-vendored
+dist/** linguist-vendored
+node_modules/** linguist-vendored
